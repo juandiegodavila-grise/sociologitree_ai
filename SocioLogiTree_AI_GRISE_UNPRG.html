@@ -1,0 +1,1885 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SocioLogiTree AI — GRISE-UNPRG</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Source+Sans+3:wght@300;400;500;600;700&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gdk:#1B5E20;--gmd:#2E7D32;--glt:#4CAF50;--gbg:#E8F5E9;
+  --tdk:#00695C;--tmd:#00897B;--tbg:#E0F2F1;
+  --tr:#BF6B31;--tr2:#D4843E;--trb:#FDF3EB;
+  --cr:#F5F5F5;--cr2:#EDE9DF;--wh:#FFFFFF;
+  --nv:#1A2332;--tx:#222222;--mu:#6B7280;
+  --bo:#D5CFC4;--sh:0 2px 16px rgba(27,94,32,.09);
+  --r:10px;
+  --cd:#E65100;--ci:#6A1B9A;--cmod:#1B5E20;--cnmod:#B71C1C;
+  --ed:#AD1457;--ei:#1565C0;--ef:#2E7D32;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Source Sans 3',sans-serif;background:var(--cr);color:var(--tx);min-height:100vh;font-size:15px;}
+
+/* HEADER */
+header{background:linear-gradient(135deg,var(--gdk) 0%,var(--tdk) 100%);padding:0 28px;display:flex;align-items:center;justify-content:space-between;height:62px;position:sticky;top:0;z-index:200;box-shadow:0 3px 16px rgba(0,0,0,.28);}
+.logo-wrap{display:flex;align-items:center;gap:14px;}
+.logo-icon{width:40px;height:40px;border-radius:9px;background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:1.3rem;}
+.logo-text{font-family:'Lora',serif;font-size:1.18rem;color:#fff;line-height:1.2;}
+.logo-text span{color:#FFD54F;font-weight:700;}
+.logo-sub{font-size:.72rem;color:rgba(255,255,255,.65);font-family:'Source Code Pro',monospace;letter-spacing:.04em;}
+#hdr-info{font-family:'Source Code Pro',monospace;font-size:.72rem;color:rgba(255,255,255,.7);text-align:right;max-width:360px;}
+
+/* PROGRESS */
+.prog-wrap{background:var(--nv);padding:13px 28px;display:flex;align-items:center;gap:0;overflow-x:auto;}
+.prog-step{display:flex;align-items:center;gap:9px;cursor:default;flex-shrink:0;}
+.ps-num{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.16);color:rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;transition:all .28s;}
+.ps-lbl{font-size:.72rem;color:rgba(255,255,255,.32);font-weight:600;white-space:nowrap;transition:color .28s;}
+.prog-step.active .ps-num{background:var(--tmd);border-color:#4DB6AC;color:#fff;box-shadow:0 0 10px rgba(0,137,123,.55);}
+.prog-step.active .ps-lbl{color:#80CBC4;}
+.prog-step.done .ps-num{background:var(--tr);border-color:var(--tr2);color:#fff;}
+.prog-step.done .ps-lbl{color:#FFCC80;}
+.prog-line{flex:1;height:2px;background:rgba(255,255,255,.08);margin:0 8px;min-width:16px;}
+.prog-line.done{background:var(--tr);}
+
+/* MAIN */
+main{max-width:1120px;margin:0 auto;padding:32px 20px 80px;}
+.step{display:none;}.step.active{display:block;}
+
+/* CARD */
+.card{background:var(--wh);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--bo);padding:28px 32px;margin-bottom:20px;}
+.card-title{font-family:'Lora',serif;font-size:1.45rem;color:var(--gdk);margin-bottom:4px;}
+.card-sub{font-size:.84rem;color:var(--mu);margin-bottom:20px;line-height:1.6;}
+.step-badge{display:inline-flex;align-items:center;gap:8px;background:var(--gdk);color:#fff;padding:5px 14px;border-radius:99px;font-size:.74rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:12px;}
+
+/* FORMS */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.form-grid.g3{grid-template-columns:1fr 1fr 1fr;}
+.form-grid.g1{grid-template-columns:1fr;}
+.fgrp{display:flex;flex-direction:column;gap:5px;}
+label{font-size:.73rem;font-weight:700;color:var(--nv);text-transform:uppercase;letter-spacing:.06em;}
+input[type=text],input[type=number],input[type=date],select,textarea{padding:9px 12px;border:1.5px solid var(--bo);border-radius:7px;font-family:'Source Sans 3',sans-serif;font-size:.9rem;color:var(--tx);background:var(--cr);outline:none;transition:border-color .18s,box-shadow .18s;resize:vertical;}
+input:focus,select:focus,textarea:focus{border-color:var(--tmd);box-shadow:0 0 0 3px rgba(0,137,123,.11);background:#fff;}
+.radio-group{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px;}
+.radio-opt{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:.86rem;}
+.radio-opt input{accent-color:var(--tmd);}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 22px;border-radius:8px;border:none;font-family:'Source Sans 3',sans-serif;font-size:.86rem;font-weight:700;cursor:pointer;transition:all .18s;letter-spacing:.02em;}
+.btn-primary{background:var(--gdk);color:#fff;box-shadow:0 3px 10px rgba(27,94,32,.3);}
+.btn-primary:hover{background:var(--gmd);transform:translateY(-1px);}
+.btn-teal{background:var(--tdk);color:#fff;box-shadow:0 3px 10px rgba(0,105,92,.3);}
+.btn-teal:hover{background:var(--tmd);transform:translateY(-1px);}
+.btn-terra{background:var(--tr);color:#fff;box-shadow:0 3px 10px rgba(191,107,49,.3);}
+.btn-terra:hover{background:var(--tr2);transform:translateY(-1px);}
+.btn-outline{background:transparent;color:var(--tdk);border:2px solid var(--tdk);}
+.btn-outline:hover{background:var(--tdk);color:#fff;}
+.btn-ghost{background:rgba(27,94,32,.07);color:var(--gdk);border:1.5px solid var(--gbg);}
+.btn-ghost:hover{background:var(--gbg);}
+.btn-danger{background:#FFEBEE;color:#C62828;border:1.5px solid #FFCDD2;padding:4px 9px;font-size:.75rem;border-radius:6px;cursor:pointer;}
+.btn-danger:hover{background:#FFCDD2;}
+.btn-sm{padding:7px 14px;font-size:.78rem;}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;align-items:center;}
+.sep{height:1px;background:var(--bo);margin:18px 0;}
+
+/* CALLOUT BOXES */
+.info-box{background:#EBF5FB;border-left:4px solid var(--tmd);border-radius:0 8px 8px 0;padding:10px 14px;font-size:.82rem;color:#0D4F4A;margin-bottom:18px;line-height:1.6;}
+.warn-box{background:#FFF8E1;border-left:4px solid var(--tr);border-radius:0 8px 8px 0;padding:10px 14px;font-size:.82rem;color:#6D4C00;margin-bottom:18px;line-height:1.6;}
+.guide-box{background:#F3E5F5;border-left:4px solid #7B1FA2;border-radius:0 8px 8px 0;padding:10px 14px;font-size:.82rem;color:#4A0072;margin-bottom:18px;line-height:1.6;}
+.guide-box strong{color:#6A1B9A;}
+
+/* FILE UPLOAD */
+.upload-zone{border:2.5px dashed var(--tmd);border-radius:var(--r);padding:28px 20px;text-align:center;background:var(--tbg);cursor:pointer;transition:all .2s;margin-bottom:16px;}
+.upload-zone:hover{background:#B2DFDB;border-color:var(--tdk);}
+.upload-zone.dragover{background:#B2DFDB;border-color:var(--gdk);border-style:solid;}
+.upload-icon{font-size:2.2rem;margin-bottom:8px;}
+.upload-label{font-size:.88rem;font-weight:700;color:var(--tdk);}
+.upload-sub{font-size:.76rem;color:var(--mu);margin-top:4px;}
+#upload-status{margin-top:10px;font-size:.82rem;font-weight:600;}
+.upload-ok{color:var(--gdk);}
+.upload-err{color:#C62828;}
+#extracted-preview{background:var(--nv);color:#B2DFDB;border-radius:8px;padding:14px;font-family:'Source Code Pro',monospace;font-size:.73rem;line-height:1.6;max-height:180px;overflow-y:auto;margin-top:12px;display:none;}
+
+/* TREE ITEMS */
+.tree-section{margin-bottom:18px;}
+.tree-section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.tree-section-title{font-size:.84rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;}
+.item-list{display:flex;flex-direction:column;gap:8px;}
+
+/* Cause item - richer than before */
+.cause-item{
+  border-radius:9px;border:1.5px solid var(--bo);
+  background:var(--cr);padding:10px 12px;
+  transition:border-color .15s;
+}
+.cause-item:focus-within{border-color:var(--tmd);background:#fff;}
+.cause-row1{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.cause-row2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.cause-item input[type=text]{flex:1;border:none;background:transparent;outline:none;font-size:.88rem;font-family:'Source Sans 3',sans-serif;}
+.cause-item select{border:1px solid var(--bo);background:#fff;outline:none;font-size:.77rem;color:var(--tx);font-family:'Source Sans 3',sans-serif;cursor:pointer;padding:4px 7px;border-radius:6px;}
+.cause-item textarea{width:100%;border:1px solid #E0E0E0;background:#FAFAFA;font-size:.78rem;padding:5px 8px;border-radius:6px;font-family:'Source Sans 3',sans-serif;resize:vertical;min-height:38px;}
+
+/* Cause type pills */
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;}
+.pill-cdo{background:#FFF3E0;color:#E65100;}
+.pill-cda{background:#FCE4EC;color:#880E4F;}
+.pill-ci{background:#EDE7F6;color:#4527A0;}
+.pill-mod{background:#E8F5E9;color:#1B5E20;}
+.pill-nmod{background:#FFEBEE;color:#B71C1C;}
+.pill-ed{background:#FCE4EC;color:#880E4F;}
+.pill-ei{background:#E3F2FD;color:#1565C0;}
+.pill-ef{background:#E8F5E9;color:#2E7D32;}
+
+/* MOD badge indicator */
+.mod-check-wrap{display:flex;align-items:center;gap:5px;cursor:pointer;font-size:.77rem;font-weight:700;padding:3px 9px;border-radius:6px;border:1.5px solid var(--bo);background:#fff;white-space:nowrap;user-select:none;}
+.mod-check-wrap.is-mod{background:#E8F5E9;border-color:#4CAF50;color:var(--gdk);}
+.mod-check-wrap.not-mod{background:#FFEBEE;border-color:#EF9A9A;color:#C62828;}
+.mod-check-wrap input{accent-color:var(--gdk);}
+
+/* Effect item */
+.effect-item{border-radius:9px;border:1.5px solid var(--bo);background:var(--cr);padding:10px 12px;transition:border-color .15s;}
+.effect-item:focus-within{border-color:var(--tmd);background:#fff;}
+.effect-row{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+.effect-item input[type=text]{flex:1;border:none;background:transparent;outline:none;font-size:.88rem;font-family:'Source Sans 3',sans-serif;}
+.effect-item select{border:1px solid var(--bo);background:#fff;outline:none;font-size:.77rem;padding:4px 7px;border-radius:6px;font-family:'Source Sans 3',sans-serif;}
+.effect-item textarea{width:100%;border:1px solid #E0E0E0;background:#FAFAFA;font-size:.78rem;padding:5px 8px;border-radius:6px;font-family:'Source Sans 3',sans-serif;resize:vertical;min-height:34px;}
+
+/* TREE VIZ */
+.tree-viz-wrap{background:var(--nv);border-radius:var(--r);margin-top:18px;padding:16px;overflow:auto;border:1px solid rgba(255,255,255,.06);}
+.tree-viz-title{font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,.45);margin-bottom:10px;}
+#tree-problem-svg,#tree-obj-svg{width:100%;display:block;}
+
+/* STEP 3 medio items */
+.medio-item{border-radius:8px;border:1.5px solid;padding:9px 12px;display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.medio-item input{flex:1;border:none;background:transparent;outline:none;font-size:.88rem;font-family:'Source Sans 3',sans-serif;}
+.medio-pn{border-color:#4CAF50;background:#F1F8E9;}
+.medio-fund{border-color:#00897B;background:#E0F2F1;}
+.fin-item{border-radius:8px;border:1.5px solid;padding:9px 12px;display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.fin-item input{flex:1;border:none;background:transparent;outline:none;font-size:.88rem;font-family:'Source Sans 3',sans-serif;}
+.fin-dir{border-color:#AD1457;background:#FCE4EC;}
+.fin-ind{border-color:#1565C0;background:#E3F2FD;}
+.fin-ult{border-color:#1B5E20;background:#E8F5E9;}
+
+/* ACTORS TABLE */
+.actors-table{width:100%;border-collapse:collapse;font-size:.82rem;}
+.actors-table th{background:var(--nv);color:#E0F2F1;padding:9px 9px;text-align:left;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;}
+.actors-table td{padding:6px 7px;border-bottom:1px solid var(--cr2);vertical-align:middle;}
+.actors-table tr:hover td{background:var(--cr);}
+.actors-table input,.actors-table select{padding:5px 7px;font-size:.79rem;border-radius:6px;width:100%;}
+
+/* POWER-INTEREST */
+#pi-matrix-wrap{background:var(--cr);border-radius:var(--r);border:1.5px solid var(--bo);padding:14px;margin-top:18px;}
+#pi-svg{width:100%;display:block;}
+
+/* PRIORIZACIÓN */
+.prio-table{width:100%;border-collapse:collapse;font-size:.79rem;}
+.prio-table th{background:var(--gdk);color:#fff;padding:8px 7px;text-align:center;font-size:.69rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;}
+.prio-table td{padding:6px 6px;border-bottom:1px solid var(--cr2);text-align:center;vertical-align:middle;}
+.prio-table td:first-child{text-align:left;}
+.prio-table input[type=number]{width:46px;text-align:center;padding:4px;font-size:.8rem;}
+.prio-table input[type=text]{text-align:left;width:100%;padding:4px 7px;font-size:.79rem;}
+.score-high{background:#C8E6C9;color:#1B5E20;font-weight:700;border-radius:5px;padding:2px 7px;}
+.score-mid{background:#FFF9C4;color:#795548;font-weight:700;border-radius:5px;padding:2px 7px;}
+.score-low{background:#FFCDD2;color:#B71C1C;font-weight:700;border-radius:5px;padding:2px 7px;}
+
+/* S5 LAYOUT */
+.s5-layout{display:grid;grid-template-columns:1fr 270px;gap:18px;align-items:start;}
+
+/* INDICATORS */
+.ind-panel{background:var(--wh);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--bo);overflow:hidden;position:sticky;top:80px;}
+.ind-hdr{background:var(--gdk);color:#fff;padding:12px 15px;font-family:'Lora',serif;font-size:1rem;}
+.ind-body{padding:14px;}
+.ind-block{background:var(--cr);border-radius:7px;padding:10px 12px;margin-bottom:9px;border-left:3px solid var(--tmd);}
+.ind-block.terra{border-color:var(--tr);}
+.ind-block.danger{border-color:#C62828;}
+.ind-block.guide{border-color:#7B1FA2;}
+.ind-label{font-size:.67rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--mu);margin-bottom:2px;}
+.ind-val{font-size:.96rem;font-weight:700;color:var(--nv);}
+.ind-sub{font-size:.72rem;color:var(--mu);}
+.semaforo{display:inline-block;width:13px;height:13px;border-radius:50%;margin-right:4px;vertical-align:middle;}
+
+/* btn-pdf */
+.btn-pdf{background:#7B1C1C;color:#fff;box-shadow:0 3px 10px rgba(123,28,28,.35);}
+.btn-pdf:hover{background:#9B2020;transform:translateY(-1px);}
+
+/* PDF OVERLAY */
+#pdf-overlay{display:none;position:fixed;inset:0;background:rgba(26,35,50,.78);z-index:9000;align-items:center;justify-content:center;}
+#pdf-overlay.show{display:flex;}
+.pdf-modal{background:#fff;border-radius:14px;padding:32px 36px;max-width:340px;width:90%;text-align:center;box-shadow:0 8px 48px rgba(0,0,0,.35);}
+.pdf-modal h3{font-family:'Lora',serif;font-size:1.3rem;color:var(--gdk);margin-bottom:10px;}
+.pdf-modal p{font-size:.85rem;color:var(--mu);line-height:1.6;margin-bottom:4px;}
+.pdf-spinner{width:44px;height:44px;border:4px solid var(--gbg);border-top-color:var(--gdk);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 16px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ════════════════════════════════════════
+   RESPONSIVE — TABLET (≤ 900 px)
+════════════════════════════════════════ */
+@media(max-width:900px){
+  header{padding:0 14px;height:54px;}
+  .logo-text{font-size:1rem;}
+  .logo-sub{display:none;}
+  #hdr-info{display:none;}
+  .prog-wrap{padding:9px 12px;}
+  .ps-lbl{font-size:.64rem;}
+  main{padding:20px 12px 70px;}
+  .card{padding:20px 18px;}
+  .card-title{font-size:1.25rem;}
+  .form-grid{grid-template-columns:1fr 1fr;}
+  .form-grid.g3{grid-template-columns:1fr 1fr;}
+  .form-grid.g1{grid-template-columns:1fr;}
+  .s5-layout{grid-template-columns:1fr;}
+  .ind-panel{position:static;}
+  .actors-table{font-size:.75rem;}
+  .prio-table{font-size:.74rem;}
+  .tree-viz-wrap{padding:10px;}
+}
+
+/* ════════════════════════════════════════
+   RESPONSIVE — MÓVIL (≤ 600 px)
+════════════════════════════════════════ */
+@media(max-width:600px){
+  header{padding:0 10px;height:50px;}
+  .logo-icon{width:34px;height:34px;font-size:1.1rem;}
+  .logo-text{font-size:.88rem;}
+  #hdr-info{display:none;}
+  .logo-sub{display:none;}
+  .prog-wrap{padding:7px 8px;gap:0;}
+  .ps-lbl{display:none;}
+  .prog-step.active .ps-lbl{display:block;font-size:.6rem;}
+  .prog-line{min-width:6px;margin:0 3px;}
+  .ps-num{width:24px;height:24px;font-size:.68rem;}
+  main{padding:12px 8px 60px;}
+  .card{padding:14px 11px;border-radius:8px;}
+  .card-title{font-size:1.1rem;}
+  .card-sub{font-size:.78rem;}
+  .step-badge{font-size:.65rem;padding:4px 10px;}
+  .form-grid,.form-grid.g3{grid-template-columns:1fr;gap:10px;}
+  .form-grid.g1{grid-template-columns:1fr;}
+  input[type=text],input[type=number],input[type=date],select,textarea{font-size:.84rem;padding:8px 10px;}
+  .btn{font-size:.79rem;padding:8px 14px;}
+  .btn-sm{padding:6px 11px;font-size:.72rem;}
+  .btn-row{gap:6px;}
+  .s5-layout{grid-template-columns:1fr;}
+  .ind-panel{position:static;}
+  /* Actors table — horizontal scroll */
+  .actors-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .actors-table{font-size:.72rem;min-width:520px;}
+  .actors-table th,.actors-table td{padding:5px 5px;}
+  /* Prio table — horizontal scroll */
+  .prio-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .prio-table{font-size:.72rem;min-width:500px;}
+  /* Cause/effect items */
+  .cause-row2{flex-direction:column;align-items:flex-start;gap:5px;}
+  .cause-row1,.effect-row{flex-wrap:wrap;}
+  /* Info/warn boxes */
+  .info-box,.warn-box,.guide-box,.invierte-box{font-size:.77rem;padding:8px 10px;}
+  /* S5 layout */
+  .s5-layout{display:flex;flex-direction:column;}
+  .ind-body{padding:10px;}
+  .ind-val{font-size:.88rem;}
+  /* Ficha */
+  .ficha-row{flex-direction:column;gap:2px;}
+  .ficha-key{min-width:auto;font-size:.77rem;}
+  .ficha-val{font-size:.82rem;}
+  /* Tree viz */
+  .tree-viz-wrap{padding:8px;}
+  /* Tab bar */
+  .tab-btn{padding:6px 10px;font-size:.75rem;}
+  /* Radio groups */
+  .radio-group{gap:8px;}
+  /* Upload zone */
+  .upload-zone{padding:18px 12px;}
+}
+
+
+/* FICHA */
+#ficha-wrap{background:var(--cr);border:2px solid var(--gdk);border-radius:var(--r);padding:24px;margin-top:18px;}
+.ficha-hdr{font-family:'Lora',serif;font-size:1.15rem;color:var(--gdk);border-bottom:2px solid var(--gbg);padding-bottom:9px;margin-bottom:16px;}
+.ficha-sec{margin-bottom:14px;}
+.ficha-sec-title{font-size:.77rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--tdk);margin-bottom:7px;}
+.ficha-row{display:flex;gap:8px;margin-bottom:4px;font-size:.84rem;}
+.ficha-key{font-weight:700;color:var(--nv);min-width:160px;flex-shrink:0;}
+.ficha-val{color:var(--tx);}
+.ficha-list{list-style:none;padding:0;}
+.ficha-list li{padding:3px 0;font-size:.83rem;border-bottom:1px solid var(--cr2);display:flex;align-items:flex-start;gap:6px;}
+.ficha-list li::before{content:"›";color:var(--tmd);font-weight:700;flex-shrink:0;}
+.rec-box{background:var(--gbg);border-radius:7px;padding:13px 15px;margin-top:10px;border-left:4px solid var(--gdk);}
+.rec-title{font-size:.77rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--gdk);margin-bottom:4px;}
+.rec-text{font-size:.86rem;color:#1A3A1A;line-height:1.6;}
+
+/* INVIERTE BOX */
+.invierte-box{background:#EDE7F6;border:1.5px solid #CE93D8;border-radius:9px;padding:14px 16px;margin-bottom:16px;}
+.invierte-box-title{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#4A148C;margin-bottom:7px;display:flex;align-items:center;gap:7px;}
+.invierte-box p,.invierte-box li{font-size:.82rem;color:#37006E;line-height:1.65;}
+.invierte-box ul{padding-left:16px;margin-top:4px;}
+
+/* TOOLTIP */
+#tooltip{position:fixed;background:var(--nv);color:#E0F2F1;padding:10px 14px;border-radius:9px;font-size:.77rem;pointer-events:none;opacity:0;transition:opacity .15s;max-width:220px;z-index:999;border:1px solid var(--tmd);line-height:1.7;box-shadow:0 4px 20px rgba(0,0,0,.4);}
+#tooltip.vis{opacity:1;}
+.tt-name{font-weight:700;color:#80CBC4;font-size:.84rem;margin-bottom:2px;}
+.tt-row{font-size:.74rem;}.tt-k{color:#80CBC4;font-weight:600;}
+
+/* TABS */
+.tab-bar{display:flex;gap:0;border-bottom:2px solid var(--bo);margin-bottom:18px;}
+.tab-btn{padding:8px 18px;font-size:.82rem;font-weight:700;border:none;background:transparent;color:var(--mu);cursor:pointer;border-bottom:2.5px solid transparent;margin-bottom:-2px;transition:all .15s;}
+.tab-btn.active{color:var(--gdk);border-bottom-color:var(--gdk);}
+.tab-pane{display:none;}.tab-pane.active{display:block;}
+
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:var(--cr2);}
+::-webkit-scrollbar-thumb{background:var(--bo);border-radius:4px;}
+</style>
+</head>
+<body>
+<div id="tooltip"></div>
+
+<div id="pdf-overlay">
+  <div class="pdf-modal">
+    <div class="pdf-spinner"></div>
+    <h3>Generando PDF…</h3>
+    <p>Compilando la ficha de diagnóstico.</p>
+    <p>El archivo se descargará automáticamente.</p>
+  </div>
+</div>
+
+<header>
+  <div class="logo-wrap">
+    <div class="logo-icon">🌳</div>
+    <div>
+      <div class="logo-text">SocioLogiTree AI &mdash; <span>GRISE-UNPRG</span></div>
+      <div class="logo-sub">Diagnóstico Participativo · Árbol de Problemas · Invierte.pe</div>
+    </div>
+  </div>
+  <div id="hdr-info">Herramienta de Diagnóstico Participativo · Perú</div>
+</header>
+
+<div class="prog-wrap">
+  <div class="prog-step active" id="ps1"><div class="ps-num">1</div><div class="ps-lbl">Territorio</div></div>
+  <div class="prog-line" id="pl1"></div>
+  <div class="prog-step" id="ps2"><div class="ps-num">2</div><div class="ps-lbl">Árbol de Problemas</div></div>
+  <div class="prog-line" id="pl2"></div>
+  <div class="prog-step" id="ps3"><div class="ps-num">3</div><div class="ps-lbl">Medios y Fines</div></div>
+  <div class="prog-line" id="pl3"></div>
+  <div class="prog-step" id="ps4"><div class="ps-num">4</div><div class="ps-lbl">Actores</div></div>
+  <div class="prog-line" id="pl4"></div>
+  <div class="prog-step" id="ps5"><div class="ps-num">5</div><div class="ps-lbl">Alternativas</div></div>
+</div>
+
+<main>
+
+<!-- ██████ PASO 1 ██████ -->
+<div class="step active" id="step1">
+<div class="card">
+  <div class="step-badge">🗺️ Paso 1</div>
+  <div class="card-title">Datos del Territorio y Proyecto</div>
+  <div class="card-sub">Complete la información básica e importe opcionalmente un diagnóstico existente en PDF o Word para pre-poblar el análisis.</div>
+
+  <!-- FILE UPLOAD -->
+  <div class="invierte-box">
+    <div class="invierte-box-title">📎 Importar Diagnóstico Previo (opcional)</div>
+    <p>Cargue un archivo PDF o Word que contenga el diagnóstico comunitario. El sistema extraerá el texto para que pueda identificar causas y efectos en el Paso 2.</p>
+  </div>
+  <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()" ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="handleDrop(event)">
+    <div class="upload-icon">📄</div>
+    <div class="upload-label">Haga clic o arrastre su archivo aquí</div>
+    <div class="upload-sub">Formatos aceptados: PDF (.pdf) · Word (.docx · .doc) · Texto (.txt)</div>
+    <input type="file" id="file-input" accept=".pdf,.docx,.doc,.txt" style="display:none" onchange="handleFile(this.files[0])">
+  </div>
+  <div id="upload-status"></div>
+  <div id="extracted-preview"></div>
+
+  <div class="sep"></div>
+
+  <div class="form-grid">
+    <div class="fgrp">
+      <label>Nombre del Proyecto / Intervención *</label>
+      <input type="text" id="p-nombre" placeholder="Ej. Mejoramiento del servicio de agua potable en zonas rurales"/>
+    </div>
+    <div class="fgrp">
+      <label>Organización Ejecutora *</label>
+      <input type="text" id="p-org" placeholder="Ej. GRISE-UNPRG / Municipalidad Provincial"/>
+    </div>
+  </div>
+  <div class="form-grid g3">
+    <div class="fgrp">
+      <label>Región *</label>
+      <select id="p-region">
+        <option value="">— Seleccionar —</option>
+        <option>Amazonas</option><option>Áncash</option><option>Apurímac</option><option>Arequipa</option><option>Ayacucho</option><option>Cajamarca</option><option>Callao</option><option>Cusco</option><option>Huancavelica</option><option>Huánuco</option><option>Ica</option><option>Junín</option><option>La Libertad</option><option>Lambayeque</option><option>Lima</option><option>Loreto</option><option>Madre de Dios</option><option>Moquegua</option><option>Pasco</option><option>Piura</option><option>Puno</option><option>San Martín</option><option>Tacna</option><option>Tumbes</option><option>Ucayali</option>
+      </select>
+    </div>
+    <div class="fgrp">
+      <label>Provincia *</label>
+      <input type="text" id="p-provincia" placeholder="Ej. Hualgayoc"/>
+    </div>
+    <div class="fgrp">
+      <label>Distrito *</label>
+      <input type="text" id="p-distrito" placeholder="Ej. Bambamarca"/>
+    </div>
+  </div>
+  <div class="form-grid">
+    <div class="fgrp">
+      <label>Sector Temático Principal (Invierte.pe) *</label>
+      <select id="p-sector">
+        <option value="">— Seleccionar —</option>
+        <option>LEGISLATIVA</option><option>RELACIONES EXTERIORES</option>
+        <option>PLANEAMIENTO, GESTIÓN Y RESERVA DE CONTINGENCIA</option>
+        <option>DEFENSA Y SEGURIDAD NACIONAL</option><option>ORDEN PÚBLICO Y SEGURIDAD</option>
+        <option>JUSTICIA</option><option>TRABAJO</option><option>COMERCIO</option>
+        <option>TURISMO</option><option>AGROPECUARIA</option><option>PESCA</option>
+        <option>ENERGÍA</option><option>MINERÍA</option><option>INDUSTRIA</option>
+        <option>TRANSPORTE</option><option>COMUNICACIONES</option><option>AMBIENTE</option>
+        <option>SANEAMIENTO</option><option>VIVIENDA Y DESARROLLO URBANO</option>
+        <option>SALUD</option><option>CULTURA Y DEPORTE</option><option>EDUCACIÓN</option>
+        <option>PROTECCIÓN SOCIAL</option><option>PREVISIÓN SOCIAL</option><option>DEUDA PÚBLICA</option>
+      </select>
+    </div>
+    <div class="fgrp">
+      <label>Unidad Formuladora / Unidad Ejecutora de Inversiones</label>
+      <input type="text" id="p-uei" placeholder="Ej. Sub Gerencia de Proyectos — Municipalidad"/>
+    </div>
+  </div>
+  <div class="form-grid g3">
+    <div class="fgrp">
+      <label>Población Beneficiaria Estimada</label>
+      <input type="number" id="p-poblacion" placeholder="Ej. 2500" min="1"/>
+    </div>
+    <div class="fgrp">
+      <label>Fecha del Diagnóstico</label>
+      <input type="date" id="p-fecha"/>
+    </div>
+    <div class="fgrp">
+      <label>Nivel de Intervención</label>
+      <div class="radio-group">
+        <label class="radio-opt"><input type="radio" name="nivel" value="Comunal" checked> Comunal</label>
+        <label class="radio-opt"><input type="radio" name="nivel" value="Distrital"> Distrital</label>
+        <label class="radio-opt"><input type="radio" name="nivel" value="Provincial"> Provincial</label>
+        <label class="radio-opt"><input type="radio" name="nivel" value="Regional"> Regional</label>
+      </div>
+    </div>
+  </div>
+  <div class="fgrp" style="margin-bottom:16px;">
+    <label>Tipo de Brecha identificada (Invierte.pe)</label>
+    <div class="radio-group">
+      <label class="radio-opt"><input type="radio" name="brecha" value="Cobertura" checked> 🔴 Brecha de Cobertura (población no accede al servicio)</label>
+      <label class="radio-opt"><input type="radio" name="brecha" value="Calidad"> 🟡 Brecha de Calidad (accede pero con calidad inadecuada)</label>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="goS2()">Continuar → Árbol de Problemas</button>
+    <button class="btn btn-terra" onclick="loadExample()">📋 Cargar Ejemplo WASH Cajamarca</button>
+  </div>
+</div>
+</div>
+
+<!-- ██████ PASO 2 ██████ -->
+<div class="step" id="step2">
+<div class="card">
+  <div class="step-badge">🌳 Paso 2</div>
+  <div class="card-title">Árbol de Problemas — Causas y Efectos</div>
+  <div class="card-sub">Conforme a la Guía General Invierte.pe (2024), secc. 1.3. Identifique el problema central, analice causas y efectos con sus evidencias, e indique qué causas pueden ser abordadas por el proyecto.</div>
+
+  <div class="invierte-box">
+    <div class="invierte-box-title">📘 Criterios Invierte.pe — Sección 1.3</div>
+    <ul>
+      <li><strong>Problema central:</strong> situación negativa verificada en el diagnóstico; no usar palabras "falta", "carencia" o "inexistencia". Debe identificarse desde la demanda (necesidad insatisfecha).</li>
+      <li><strong>CD-Oferta:</strong> causas directas vinculadas al desempeño de los factores de producción de la Unidad Productora.</li>
+      <li><strong>CD-Demanda:</strong> causas directas vinculadas a factores sociales, culturales, geográficos o económicos del usuario.</li>
+      <li><strong>CI:</strong> causas indirectas que explican el origen de las causas directas; definen los medios fundamentales del proyecto.</li>
+      <li><strong>⚠️ Paso 2 del árbol de causas:</strong> desechar causas que NO pueden ser resueltas con el proyecto (marcarlas como "No modificable").</li>
+    </ul>
+  </div>
+
+  <!-- Texto extraído del archivo -->
+  <div id="doc-text-panel" style="display:none;">
+    <div style="font-size:.8rem;font-weight:700;color:var(--tdk);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">📄 Texto extraído del diagnóstico importado</div>
+    <div id="doc-text-box" style="background:var(--nv);color:#B2DFDB;border-radius:8px;padding:12px;font-family:'Source Code Pro',monospace;font-size:.72rem;line-height:1.65;max-height:160px;overflow-y:auto;margin-bottom:14px;"></div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('tab-prob')">🔴 Problema Central</button>
+    <button class="tab-btn" onclick="switchTab('tab-causas')">🔻 Causas</button>
+    <button class="tab-btn" onclick="switchTab('tab-efectos')">🔺 Efectos</button>
+    <button class="tab-btn" onclick="switchTab('tab-arbol')">📊 Árbol Visual</button>
+  </div>
+
+  <!-- Tab: Problema Central -->
+  <div class="tab-pane active" id="tab-prob">
+    <div class="tree-section">
+      <div class="tree-section-title" style="color:#C62828;margin-bottom:10px;">🔴 Problema Central (Tronco del Árbol)</div>
+      <div class="info-box">El problema central se define desde la demanda (necesidad insatisfecha de la población). No use "falta de" o "inexistencia de". Exprese la situación negativa verificada con indicadores del diagnóstico.</div>
+      <textarea id="prob-central" rows="3" placeholder="Ej: Parte de la población de la localidad X no accede al servicio de agua potable en su vivienda, y la población que cuenta con conexión recibe un servicio de calidad inadecuada..." oninput="renderTrees()" style="width:100%;border:2px solid #EF9A9A;background:#FFF5F5;"></textarea>
+      <div class="fgrp" style="margin-top:10px;">
+        <label>Indicador / Evidencia del problema central</label>
+        <textarea id="prob-indicador" rows="2" placeholder="Ej: El 65% de la población no tiene conexión doméstica; el servicio se presta en promedio 6 h/día (norma: 24 h/día)." style="font-size:.82rem;"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: Causas -->
+  <div class="tab-pane" id="tab-causas">
+    <div class="warn-box">Marque como <strong>"✅ Modificable"</strong> solo las causas que el proyecto puede resolver directamente. Las causas <strong>"❌ No modificable"</strong> serán excluidas del árbol de medios. Incluya la evidencia cuantitativa o cualitativa que sustenta cada causa.</div>
+    <div class="tree-section-hdr" style="margin-bottom:10px;">
+      <div class="tree-section-title" style="color:var(--cd);">🔻 Causas del Problema</div>
+      <button class="btn btn-ghost btn-sm" onclick="addCause()">+ Agregar causa</button>
+    </div>
+    <div id="causes-list"></div>
+    <div id="causes-summary" style="margin-top:10px;font-size:.79rem;color:var(--mu);display:flex;gap:16px;flex-wrap:wrap;"></div>
+  </div>
+
+  <!-- Tab: Efectos -->
+  <div class="tab-pane" id="tab-efectos">
+    <div class="info-box">Los <strong>Efectos Directos (ED)</strong> se manifiestan en la población afectada. Los <strong>Efectos Indirectos (EI)</strong> están vinculados con otros mercados de servicios relacionados. El <strong>Efecto Final (EF)</strong> refleja la relación del proyecto con las políticas sectoriales.</div>
+    <div class="tree-section-hdr" style="margin-bottom:10px;">
+      <div class="tree-section-title" style="color:var(--ed);">🔺 Efectos del Problema</div>
+      <button class="btn btn-ghost btn-sm" onclick="addEffect()">+ Agregar efecto</button>
+    </div>
+    <div id="effects-list"></div>
+  </div>
+
+  <!-- Tab: Árbol Visual -->
+  <div class="tab-pane" id="tab-arbol">
+    <div class="tree-viz-wrap">
+      <div class="tree-viz-title">📊 Árbol de Causas y Efectos — solo causas MODIFICABLES (Invierte.pe §1.3.2, Paso 2)</div>
+      <svg id="tree-problem-svg"></svg>
+    </div>
+    <div style="margin-top:10px;display:flex;gap:14px;flex-wrap:wrap;font-size:.77rem;">
+      <span style="display:flex;align-items:center;gap:5px;"><span style="width:12px;height:12px;border-radius:50%;background:#E65100;display:inline-block;"></span> CD-Oferta</span>
+      <span style="display:flex;align-items:center;gap:5px;"><span style="width:12px;height:12px;border-radius:50%;background:#880E4F;display:inline-block;"></span> CD-Demanda</span>
+      <span style="display:flex;align-items:center;gap:5px;"><span style="width:12px;height:12px;border-radius:50%;background:#4527A0;display:inline-block;"></span> CI</span>
+      <span style="display:flex;align-items:center;gap:5px;"><span style="width:10px;height:10px;border-radius:2px;background:#EF5350;display:inline-block;"></span> Causa NO modificable (excluida del árbol de medios)</span>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-outline btn-sm" onclick="goStep(1)">← Volver</button>
+    <button class="btn btn-primary" onclick="goS3()">Continuar → Árbol de Medios y Fines</button>
+  </div>
+</div>
+</div>
+
+<!-- ██████ PASO 3 ██████ -->
+<div class="step" id="step3">
+<div class="card">
+  <div class="step-badge">🎯 Paso 3</div>
+  <div class="card-title">Árbol de Medios y Fines — Objetivo Central</div>
+  <div class="card-sub">Conforme a la Guía Invierte.pe, sección 1.4. Los medios se derivan de las causas MODIFICABLES. Los fines se derivan de los efectos. Solo las causas indirectas de último nivel se convierten en Medios Fundamentales (base para las alternativas de solución).</div>
+
+  <div class="invierte-box">
+    <div class="invierte-box-title">📘 Criterios Invierte.pe — Sección 1.4</div>
+    <ul>
+      <li><strong>Objetivo central:</strong> expresar en positivo el problema central.</li>
+      <li><strong>Medios de primer nivel:</strong> causas directas modificables → expresadas en positivo.</li>
+      <li><strong>Medios fundamentales:</strong> causas indirectas modificables de último nivel → son la base para las alternativas de solución.</li>
+      <li><strong>Fines directos:</strong> efectos directos del problema → expresados en positivo.</li>
+      <li><strong>Fines indirectos:</strong> efectos indirectos → expresados en positivo.</li>
+      <li><strong>Fin último:</strong> efecto final → vinculado a políticas sectoriales o de desarrollo.</li>
+    </ul>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab3('t3-objetivo')">🎯 Objetivo Central</button>
+    <button class="tab-btn" onclick="switchTab3('t3-medios')">🔧 Medios</button>
+    <button class="tab-btn" onclick="switchTab3('t3-fines')">⭐ Fines</button>
+    <button class="tab-btn" onclick="switchTab3('t3-arbol')">📊 Árbol Visual</button>
+  </div>
+
+  <div class="tab-pane active" id="t3-objetivo">
+    <div class="fgrp">
+      <label>Objetivo Central del Proyecto</label>
+      <div class="info-box" style="margin-top:8px;">Exprese en positivo el problema central. <em>Ej: "La población de la localidad X accede al servicio de agua potable en su vivienda con calidad adecuada"</em></div>
+      <textarea id="obj-central" rows="3" oninput="renderObjTree()" style="width:100%;border:2px solid #A5D6A7;background:#F1F8E9;"></textarea>
+    </div>
+    <div style="margin-top:12px;display:flex;align-items:center;gap:14px;">
+      <div class="fgrp" style="flex:1;">
+        <label>Horizonte de Evaluación del Proyecto</label>
+        <select id="obj-horizonte">
+          <option>Corto plazo (hasta 1 año)</option>
+          <option selected>Mediano plazo (1–3 años)</option>
+          <option>Largo plazo (más de 3 años)</option>
+        </select>
+      </div>
+      <div class="fgrp" style="flex:1;">
+        <label>Indicador del Objetivo Central</label>
+        <input type="text" id="obj-indicador" placeholder="Ej: % de población con acceso a agua potable de calidad"/>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-pane" id="t3-medios">
+    <div id="medios-pn-section">
+      <div style="font-size:.82rem;font-weight:700;color:var(--gdk);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em;">🔹 Medios de Primer Nivel (de Causas Directas modificables)</div>
+      <div id="medios-pn-list"></div>
+    </div>
+    <div class="sep"></div>
+    <div id="medios-fund-section">
+      <div style="font-size:.82rem;font-weight:700;color:var(--tdk);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em;">🔸 Medios Fundamentales (de Causas Indirectas modificables — base para las alternativas)</div>
+      <div id="medios-fund-list"></div>
+    </div>
+  </div>
+
+  <div class="tab-pane" id="t3-fines">
+    <div style="font-size:.82rem;font-weight:700;color:var(--ed);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em;">Fines Directos</div>
+    <div id="fins-dir-list"></div>
+    <div class="sep"></div>
+    <div style="font-size:.82rem;font-weight:700;color:#1565C0;margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em;">Fines Indirectos</div>
+    <div id="fins-ind-list"></div>
+    <div class="sep"></div>
+    <div style="font-size:.82rem;font-weight:700;color:var(--gdk);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em;">🏁 Fin Último (vinculado a política sectorial)</div>
+    <div id="fin-ult-wrap">
+      <input type="text" id="fin-ult-input" oninput="renderObjTree()" placeholder="Ej: Mejora de la calidad de vida y reducción de la desnutrición crónica infantil en el distrito..." style="width:100%;border:2px solid #A5D6A7;background:#F1F8E9;padding:10px;border-radius:8px;font-size:.9rem;"/>
+    </div>
+  </div>
+
+  <div class="tab-pane" id="t3-arbol">
+    <div class="tree-viz-wrap">
+      <div class="tree-viz-title">📊 Árbol de Medios y Fines (Invierte.pe §1.4) — actualización en tiempo real</div>
+      <svg id="tree-obj-svg"></svg>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-outline btn-sm" onclick="goStep(2)">← Volver</button>
+    <button class="btn btn-primary" onclick="goS4()">Continuar → Actores Clave</button>
+  </div>
+</div>
+</div>
+
+<!-- ██████ PASO 4 ██████ -->
+<div class="step" id="step4">
+<div class="card">
+  <div class="step-badge">👥 Paso 4</div>
+  <div class="card-title">Análisis de Actores Clave</div>
+  <div class="card-sub">Registre los otros agentes involucrados (§1.2.4 Invierte.pe). La Matriz de Poder-Interés identifica estrategias diferenciadas por cuadrante.</div>
+  <div class="actors-table-wrap" style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
+    <table class="actors-table">
+      <thead><tr><th>#</th><th>Actor / Institución</th><th>Tipo</th><th>Posición</th><th>Poder</th><th>Interés</th><th></th></tr></thead>
+      <tbody id="actors-tbody4"></tbody>
+    </table>
+  </div>
+  <div style="margin-top:10px;"><button class="btn btn-ghost btn-sm" onclick="addActor4()">+ Agregar actor</button></div>
+  <div id="pi-matrix-wrap">
+    <div style="font-size:.79rem;font-weight:700;color:var(--tdk);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;">📊 Matriz de Poder-Interés (Mitchell)</div>
+    <svg id="pi-svg"></svg>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-outline btn-sm" onclick="goStep(3)">← Volver</button>
+    <button class="btn btn-primary" onclick="goS5()">Continuar → Alternativas de Solución</button>
+  </div>
+</div>
+</div>
+
+<!-- ██████ PASO 5 ██████ -->
+<div class="step" id="step5">
+<div style="margin-bottom:16px;display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+  <div>
+    <div style="font-family:'Lora',serif;font-size:1.45rem;color:var(--gdk)" id="s5-title">Alternativas de Solución y Priorización</div>
+    <div style="font-size:.82rem;color:var(--mu)" id="s5-sub"></div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button class="btn btn-outline btn-sm" onclick="goStep(4)">← Editar Actores</button>
+    <button class="btn btn-terra btn-sm" onclick="copyFicha()">📋 Copiar Ficha</button>
+    <button class="btn btn-pdf btn-sm" onclick="downloadPDF()">⬇ Descargar PDF</button>
+    <button class="btn btn-ghost btn-sm" onclick="resetAll()">🔄 Nueva Consulta</button>
+  </div>
+</div>
+
+<div class="s5-layout">
+  <div>
+    <div class="card">
+      <div class="step-badge">⚖️ Paso 5A</div>
+      <div class="card-title">Planteamiento de Alternativas de Solución</div>
+      <div class="card-sub">Conforme §1.4.4 Invierte.pe: cada alternativa es un conjunto de acciones orientadas al logro de los Medios Fundamentales. Deben ser técnicamente posibles, pertinentes y comparables.</div>
+      <div class="invierte-box">
+        <div class="invierte-box-title">📘 Medios Fundamentales disponibles (base para las alternativas)</div>
+        <div id="mf-display" style="font-size:.83rem;color:#37006E;line-height:1.7;"></div>
+      </div>
+      <div style="margin-bottom:10px;"><button class="btn btn-ghost btn-sm" onclick="addPrio()">+ Agregar alternativa de solución</button></div>
+      <div class="prio-table-wrap" style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
+        <table class="prio-table">
+          <thead>
+            <tr>
+              <th style="text-align:left;min-width:180px">Alternativa de Solución</th>
+              <th>Técnica<br>(1–5)</th>
+              <th>Financiera<br>(1–5)</th>
+              <th>Impacto<br>(1–5)</th>
+              <th>Pertinencia<br>Cultural</th>
+              <th>Sosten.<br>(1–5)</th>
+              <th>Puntaje</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="prio-tbody"></tbody>
+        </table>
+      </div>
+      <div class="info-box" style="margin-top:14px;font-size:.78rem;">Escala: 1=muy desfavorable · 2=desfavorable · 3=regular · 4=favorable · 5=muy favorable</div>
+    </div>
+
+    <div class="card">
+      <div class="step-badge">📄 Paso 5B</div>
+      <div class="card-title">Ficha de Diagnóstico — Invierte.pe</div>
+      <div class="card-sub">Resumen consolidado para la fase de Identificación del Proyecto de Inversión.</div>
+      <button class="btn btn-primary" onclick="generateFicha()">Generar Ficha de Diagnóstico →</button>
+      <div id="ficha-wrap" style="display:none"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="ind-panel">
+      <div class="ind-hdr">📊 Indicadores del Diagnóstico</div>
+      <div class="ind-body">
+        <div class="ind-block guide">
+          <div class="ind-label">Tipo de Brecha (Invierte.pe)</div>
+          <div class="ind-val" id="ind-brecha-tipo">—</div>
+        </div>
+        <div class="ind-block">
+          <div class="ind-label">Causas modificables / no mod.</div>
+          <div class="ind-val" id="ind-causas-mod">—</div>
+          <div class="ind-sub" id="ind-causas-mod-sub"></div>
+        </div>
+        <div class="ind-block">
+          <div class="ind-label">Efectos identificados</div>
+          <div class="ind-val" id="ind-efectos">—</div>
+        </div>
+        <div class="ind-block terra">
+          <div class="ind-label">Actores favorables / contrarios</div>
+          <div class="ind-val" id="ind-actores">—</div>
+        </div>
+        <div class="ind-block">
+          <div class="ind-label">Medios fundamentales</div>
+          <div class="ind-val" id="ind-mf">—</div>
+        </div>
+        <div class="ind-block">
+          <div class="ind-label">Mejor alternativa</div>
+          <div class="ind-val" id="ind-best">—</div>
+          <div class="ind-sub" id="ind-best-sub"></div>
+        </div>
+        <div class="ind-block danger">
+          <div class="ind-label">Brecha financiamiento</div>
+          <div class="ind-val" id="ind-bfin">—</div>
+        </div>
+        <div class="ind-block">
+          <div class="ind-label">Viabilidad General</div>
+          <div class="ind-val" id="ind-viab">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div><!-- end step5 -->
+
+</main>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// GLOBAL STATE
+// ═══════════════════════════════════════════════════════
+let S = {
+  proyecto:{},
+  docText:'',
+  causas:[], efectos:[],
+  mediosPn:[], mediosFund:[],
+  finesDir:[], finesInd:[],
+  actores:[],
+  intervenciones:[]
+};
+
+// ═══════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════
+function goStep(n){
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+  document.getElementById('step'+n).classList.add('active');
+  [1,2,3,4,5].forEach(i=>{
+    const ps=document.getElementById('ps'+i);
+    ps.classList.remove('active','done');
+    if(i<n) ps.classList.add('done');
+    else if(i===n) ps.classList.add('active');
+    if(i<5) document.getElementById('pl'+i).classList.toggle('done',i<n);
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function switchTab(id){
+  document.querySelectorAll('#step2 .tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('#step2 .tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+  if(id==='tab-arbol') renderTrees();
+}
+function switchTab3(id){
+  document.querySelectorAll('#step3 .tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('#step3 .tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+  if(id==='t3-arbol') renderObjTree();
+}
+
+// ═══════════════════════════════════════════════════════
+// FILE UPLOAD
+// ═══════════════════════════════════════════════════════
+function handleDrop(e){
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.remove('dragover');
+  const f=e.dataTransfer.files[0];
+  if(f) handleFile(f);
+}
+
+function handleFile(file){
+  if(!file) return;
+  const name=file.name.toLowerCase();
+  const status=document.getElementById('upload-status');
+  const preview=document.getElementById('extracted-preview');
+  status.innerHTML='<span style="color:var(--tmd)">⏳ Procesando archivo...</span>';
+  const reader=new FileReader();
+  if(name.endsWith('.txt')){
+    reader.onload=e=>{
+      S.docText=e.target.result;
+      showDocExtract(file.name, S.docText);
+    };
+    reader.readAsText(file,'UTF-8');
+  } else if(name.endsWith('.pdf')){
+    // For PDF we use FileReader as binary and parse manually with a basic text extractor
+    reader.onload=e=>{
+      try{
+        // Simple PDF text extraction: look for BT ... ET blocks
+        const bytes=new Uint8Array(e.target.result);
+        let text='';
+        const str=new TextDecoder('latin1').decode(bytes);
+        // Extract text between Tj and TJ operators
+        const re=/\(([^)]{1,300})\)\s*(?:Tj|'|")|(\[(?:[^[\]]*)\])\s*TJ/g;
+        let m;
+        while((m=re.exec(str))!==null){
+          if(m[1]) text+=decodePS(m[1])+' ';
+          else if(m[2]){
+            const inner=m[2].match(/\(([^)]*)\)/g)||[];
+            inner.forEach(s=>text+=decodePS(s.slice(1,-1))+' ');
+          }
+        }
+        // Also try stream text
+        const streamRe=/stream\r?\n([\s\S]*?)endstream/g;
+        let sm;
+        while((sm=streamRe.exec(str))!==null){
+          const chunk=sm[1];
+          const tj=chunk.match(/\(([^)]{2,200})\)\s*Tj/g)||[];
+          tj.forEach(t=>{
+            const inner=t.match(/\(([^)]*)\)/);
+            if(inner) text+=decodePS(inner[1])+' ';
+          });
+        }
+        text=text.replace(/\s+/g,' ').trim();
+        if(!text || text.length<30){
+          text='[El PDF contiene texto en formato de imagen o cifrado. Pegue el texto del diagnóstico manualmente en el área de problema central.]';
+        }
+        S.docText=text;
+        showDocExtract(file.name, text);
+      }catch(err){
+        S.docText='[Error al leer el PDF: '+err.message+']';
+        showDocExtract(file.name, S.docText);
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  } else if(name.endsWith('.docx')||name.endsWith('.doc')){
+    reader.onload=e=>{
+      try{
+        // Extract text from DOCX (ZIP → word/document.xml)
+        const bytes=new Uint8Array(e.target.result);
+        // DOCX is a ZIP; look for XML content
+        const str=new TextDecoder('utf-8',{fatal:false}).decode(bytes);
+        // Simple: extract all w:t elements
+        const re=/<w:t[^>]*>([^<]*)<\/w:t>/g;
+        let text='', m;
+        while((m=re.exec(str))!==null) text+=m[1]+' ';
+        // Fallback: look for any readable text
+        if(text.length<20){
+          text=str.replace(/<[^>]+>/g,' ').replace(/[^\x20-\x7E\u00C0-\u017E\n]/g,' ').replace(/\s+/g,' ').trim();
+        }
+        text=text.trim();
+        if(!text||text.length<10) text='[No se pudo extraer texto del archivo Word. Verifique que el archivo no esté protegido.]';
+        S.docText=text;
+        showDocExtract(file.name, text);
+      }catch(err){
+        S.docText='[Error al leer el archivo Word: '+err.message+']';
+        showDocExtract(file.name, S.docText);
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  } else {
+    status.innerHTML='<span class="upload-err">⚠️ Formato no soportado. Use PDF, DOCX o TXT.</span>';
+  }
+}
+
+function decodePS(s){
+  // Decode PostScript escape sequences
+  return s.replace(/\\n/g,'\n').replace(/\\r/g,'').replace(/\\t/g,' ')
+          .replace(/\\([0-7]{3})/g,(_,o)=>String.fromCharCode(parseInt(o,8)))
+          .replace(/\\\(/g,'(').replace(/\\\)/g,')').replace(/\\\\/g,'\\');
+}
+
+function showDocExtract(filename, text){
+  const status=document.getElementById('upload-status');
+  const preview=document.getElementById('extracted-preview');
+  const clean=text.replace(/\s+/g,' ').trim();
+  const snippet=clean.length>600?clean.slice(0,600)+'…':clean;
+  status.innerHTML=`<span class="upload-ok">✅ Archivo cargado: <strong>${filename}</strong> — ${clean.length} caracteres extraídos</span>`;
+  preview.style.display='block';
+  preview.textContent=snippet;
+  S.docText=clean;
+}
+
+// ═══════════════════════════════════════════════════════
+// STEP 1 → 2
+// ═══════════════════════════════════════════════════════
+function goS2(){
+  const n=document.getElementById('p-nombre').value.trim();
+  const o=document.getElementById('p-org').value.trim();
+  const r=document.getElementById('p-region').value;
+  const p=document.getElementById('p-provincia').value.trim();
+  const d=document.getElementById('p-distrito').value.trim();
+  const s=document.getElementById('p-sector').value;
+  if(!n||!o||!r||!p||!d||!s){alert('Por favor complete todos los campos obligatorios (*).');return;}
+  S.proyecto={
+    nombre:n,org:o,region:r,provincia:p,distrito:d,sector:s,
+    uei:document.getElementById('p-uei').value,
+    poblacion:document.getElementById('p-poblacion').value,
+    fecha:document.getElementById('p-fecha').value,
+    nivel:document.querySelector('input[name=nivel]:checked')?.value||'Comunal',
+    brecha:document.querySelector('input[name=brecha]:checked')?.value||'Cobertura'
+  };
+  document.getElementById('hdr-info').textContent=`${n} · ${r} · ${s}`;
+  if(!S.causas.length){addCause();addCause();}
+  if(!S.efectos.length){addEffect();addEffect();}
+  if(S.docText){
+    document.getElementById('doc-text-panel').style.display='block';
+    document.getElementById('doc-text-box').textContent=S.docText.slice(0,800)+(S.docText.length>800?'…':'');
+  }
+  goStep(2); setTimeout(updateCausesSummary,80);
+}
+
+// ═══════════════════════════════════════════════════════
+// CAUSES (Invierte.pe — CD-Oferta, CD-Demanda, CI)
+// ═══════════════════════════════════════════════════════
+function addCause(){
+  if(S.causas.length>=10){alert('Máximo 10 causas.');return;}
+  S.causas.push({text:'',tipo:'cdo',modificable:true,evidencia:''});
+  rebuildCauses();
+}
+function removeCause(i){S.causas.splice(i,1);rebuildCauses();renderTrees();}
+
+const TIPO_CAUSA_LABELS={'cdo':'CD-Oferta','cda':'CD-Demanda','ci':'CI (Indirecta)'};
+const TIPO_CAUSA_PILLS={'cdo':'pill-cdo','cda':'pill-cda','ci':'pill-ci'};
+const TIPO_CAUSA_COLORS={'cdo':'#E65100','cda':'#880E4F','ci':'#4527A0'};
+
+function rebuildCauses(){
+  const ul=document.getElementById('causes-list'); ul.innerHTML='';
+  S.causas.forEach((c,i)=>{
+    const d=document.createElement('div'); d.className='cause-item';
+    d.innerHTML=`
+      <div class="cause-row1">
+        <span class="pill ${TIPO_CAUSA_PILLS[c.tipo]||'pill-cdo'}">${TIPO_CAUSA_LABELS[c.tipo]||'CD'}</span>
+        <input type="text" value="${c.text}" placeholder="Describa la causa ${i+1}..." oninput="S.causas[${i}].text=this.value;renderTrees();updateCausesSummary()" style="flex:1;"/>
+        <select onchange="S.causas[${i}].tipo=this.value;rebuildCauses();renderTrees();updateCausesSummary()" style="width:auto;">
+          <option value="cdo" ${c.tipo==='cdo'?'selected':''}>CD-Oferta</option>
+          <option value="cda" ${c.tipo==='cda'?'selected':''}>CD-Demanda</option>
+          <option value="ci" ${c.tipo==='ci'?'selected':''}>CI (Indirecta)</option>
+        </select>
+        <label class="mod-check-wrap ${c.modificable?'is-mod':'not-mod'}" title="¿Puede ser modificada con el proyecto?">
+          <input type="checkbox" ${c.modificable?'checked':''} onchange="S.causas[${i}].modificable=this.checked;rebuildCauses();renderTrees();updateCausesSummary()"/>
+          ${c.modificable?'✅ Modificable':'❌ No modif.'}
+        </label>
+        <button class="btn btn-danger" onclick="removeCause(${i})">×</button>
+      </div>
+      <div class="cause-row2">
+        <span style="font-size:.72rem;font-weight:700;color:var(--mu);white-space:nowrap;">Evidencia:</span>
+        <textarea placeholder="Indicador cuantitativo, cualitativo o fuente que sustenta esta causa..." oninput="S.causas[${i}].evidencia=this.value" style="flex:1;">${c.evidencia||''}</textarea>
+      </div>`;
+    ul.appendChild(d);
+  });
+  updateCausesSummary();
+}
+
+function updateCausesSummary(){
+  const mod=S.causas.filter(c=>c.modificable&&c.text).length;
+  const nmod=S.causas.filter(c=>!c.modificable&&c.text).length;
+  const el=document.getElementById('causes-summary');
+  if(el) el.innerHTML=`
+    <span style="color:var(--gdk);font-weight:700;">✅ Modificables: ${mod}</span>
+    <span style="color:#C62828;font-weight:700;">❌ No modificables: ${nmod}</span>
+    <span style="color:var(--mu);">Total: ${S.causas.filter(c=>c.text).length}</span>`;
+}
+
+// ═══════════════════════════════════════════════════════
+// EFFECTS (ED, EI, EF)
+// ═══════════════════════════════════════════════════════
+function addEffect(){
+  if(S.efectos.length>=8){alert('Máximo 8 efectos.');return;}
+  S.efectos.push({text:'',tipo:'ed',evidencia:''});
+  rebuildEffects();
+}
+function removeEffect(i){S.efectos.splice(i,1);rebuildEffects();renderTrees();}
+
+const TIPO_EF_LABELS={'ed':'Efecto Directo','ei':'Efecto Indirecto','ef':'Efecto Final'};
+const TIPO_EF_COLORS={'ed':'#AD1457','ei':'#1565C0','ef':'#2E7D32'};
+const TIPO_EF_PILLS={'ed':'pill-ed','ei':'pill-ei','ef':'pill-ef'};
+
+function rebuildEffects(){
+  const ul=document.getElementById('effects-list'); ul.innerHTML='';
+  S.efectos.forEach((e,i)=>{
+    const d=document.createElement('div'); d.className='effect-item';
+    d.innerHTML=`
+      <div class="effect-row">
+        <span class="pill ${TIPO_EF_PILLS[e.tipo]||'pill-ed'}">${TIPO_EF_LABELS[e.tipo]||'ED'}</span>
+        <input type="text" value="${e.text}" placeholder="Describa el efecto ${i+1}..." oninput="S.efectos[${i}].text=this.value;renderTrees()"/>
+        <select onchange="S.efectos[${i}].tipo=this.value;rebuildEffects();renderTrees()" style="width:auto;border:1px solid var(--bo);background:#fff;padding:4px 7px;border-radius:6px;font-size:.77rem;font-family:'Source Sans 3',sans-serif;">
+          <option value="ed" ${e.tipo==='ed'?'selected':''}>Efecto Directo</option>
+          <option value="ei" ${e.tipo==='ei'?'selected':''}>Efecto Indirecto</option>
+          <option value="ef" ${e.tipo==='ef'?'selected':''}>Efecto Final</option>
+        </select>
+        <button class="btn btn-danger" onclick="removeEffect(${i})">×</button>
+      </div>
+      <div style="margin-top:5px;">
+        <textarea placeholder="Evidencia / fuente de este efecto..." oninput="S.efectos[${i}].evidencia=this.value" style="width:100%;border:1px solid #E0E0E0;background:#FAFAFA;font-size:.77rem;padding:5px 8px;border-radius:6px;font-family:'Source Sans 3',sans-serif;min-height:32px;resize:vertical;">${e.evidencia||''}</textarea>
+      </div>`;
+    ul.appendChild(d);
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// TREE VISUALIZATION (D3)
+// ═══════════════════════════════════════════════════════
+function renderTrees(){renderProblemTree();}
+
+function drawTree(svgId, centralText, topItems, bottomItems, palette, showMod=false){
+  const svg=document.getElementById(svgId); if(!svg) return;
+  const W=svg.getBoundingClientRect().width||740;
+  const BW=170, BH=54, R=8, HPAD=18, VGAP=72;
+  const topN=Math.max(1,topItems.length), botN=Math.max(1,bottomItems.length);
+  const cols=Math.max(topN,botN);
+  const svgW=Math.max(W, cols*(BW+HPAD)+HPAD);
+  const svgH=3*(BH+VGAP)+40;
+  svg.setAttribute('viewBox',`0 0 ${svgW} ${svgH}`);
+  svg.setAttribute('height',svgH); svg.innerHTML='';
+  const NS='http://www.w3.org/2000/svg';
+  const cx=svgW/2;
+  const topY=24, midY=topY+BH+VGAP, botY=midY+BH+VGAP;
+
+  function secBg(y,color,lbl){
+    const bg=document.createElementNS(NS,'rect');
+    bg.setAttribute('x',0);bg.setAttribute('y',y-14);bg.setAttribute('width',svgW);bg.setAttribute('height',BH+28);
+    bg.setAttribute('fill',color);bg.setAttribute('opacity','0.12');svg.appendChild(bg);
+    const t=document.createElementNS(NS,'text');
+    t.setAttribute('x',cx);t.setAttribute('y',y-3);t.setAttribute('text-anchor','middle');
+    t.setAttribute('fill',color);t.setAttribute('font-size',9);t.setAttribute('font-weight','700');
+    t.setAttribute('font-family','Source Sans 3,sans-serif');t.setAttribute('opacity','0.7');
+    t.textContent=lbl; svg.appendChild(t);
+  }
+  secBg(topY,'#880E4F','EFECTOS / FINES');
+  secBg(midY,'#C62828','PROBLEMA CENTRAL / OBJETIVO CENTRAL');
+  secBg(botY,'#E65100','CAUSAS / MEDIOS');
+
+  function wrapText(parent,x,y,w,h,text,fontSize,color){
+    const words=(text||'(sin texto)').split(' ');
+    let lines=[],cur='';
+    words.forEach(word=>{
+      const test=cur?cur+' '+word:word;
+      if(test.length*fontSize*0.58>w-12&&cur){lines.push(cur);cur=word;}else cur=test;
+    });
+    if(cur) lines.push(cur); lines=lines.slice(0,3);
+    const lh=fontSize+3, totalH=lines.length*lh;
+    lines.forEach((line,li)=>{
+      const t=document.createElementNS(NS,'text');
+      t.setAttribute('x',x+w/2);t.setAttribute('y',y+h/2-totalH/2+li*lh+fontSize*0.85);
+      t.setAttribute('text-anchor','middle');t.setAttribute('fill',color||'#fff');
+      t.setAttribute('font-size',fontSize);t.setAttribute('font-family','Source Sans 3,sans-serif');t.setAttribute('font-weight','600');
+      t.textContent=line; parent.appendChild(t);
+    });
+  }
+  function box(x,y,w,h,fill,stroke,text,fontSize=10,opacity=1){
+    const g=document.createElementNS(NS,'g');
+    const r=document.createElementNS(NS,'rect');
+    r.setAttribute('x',x);r.setAttribute('y',y);r.setAttribute('width',w);r.setAttribute('height',h);
+    r.setAttribute('rx',R);r.setAttribute('ry',R);r.setAttribute('fill',fill);
+    r.setAttribute('stroke',stroke||'rgba(255,255,255,0.25)');r.setAttribute('stroke-width','1.8');
+    r.setAttribute('opacity',opacity);g.appendChild(r);
+    wrapText(g,x,y,w,h,text,fontSize,'#fff');
+    return g;
+  }
+  function line(x1,y1,x2,y2,color,dash=''){
+    const l=document.createElementNS(NS,'line');
+    l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);
+    l.setAttribute('stroke',color||'rgba(255,255,255,0.3)');l.setAttribute('stroke-width','1.5');
+    l.setAttribute('opacity','0.5');if(dash)l.setAttribute('stroke-dasharray',dash);
+    return l;
+  }
+
+  // Central
+  const cBox=svg.appendChild(box(cx-BW*0.85,midY,BW*1.7,BH,palette.central||'#8B0000','#fff',centralText||'(sin definir)',10.5));
+
+  // Top
+  const tSp=svgW/(topN+1);
+  topItems.forEach((item,i)=>{
+    const tx=(i+1)*tSp-BW/2, ty=topY;
+    const col=palette.topColor?palette.topColor(item):'#880E4F';
+    svg.insertBefore(line(tx+BW/2,ty+BH,cx,midY,col),cBox);
+    svg.appendChild(box(tx,ty,BW,BH,col,'rgba(255,255,255,0.2)',item.text||`efecto ${i+1}`,10));
+  });
+
+  // Bottom
+  const bSp=svgW/(botN+1);
+  bottomItems.forEach((item,i)=>{
+    const bx=(i+1)*bSp-BW/2, by=botY;
+    const col=palette.botColor?palette.botColor(item):'#E65100';
+    const notMod=showMod&&item.modificable===false;
+    svg.insertBefore(line(cx,midY+BH,bx+BW/2,by,notMod?'#EF5350':col,notMod?'6,3':''),cBox);
+    svg.appendChild(box(bx,by,BW,BH,col,'rgba(255,255,255,0.2)',item.text||`causa ${i+1}`,10,notMod?0.45:1));
+    if(notMod){
+      const badge=document.createElementNS(NS,'text');
+      badge.setAttribute('x',bx+BW/2);badge.setAttribute('y',by+BH-4);
+      badge.setAttribute('text-anchor','middle');badge.setAttribute('fill','#FF8A80');badge.setAttribute('font-size',8);
+      badge.textContent='NO MODIFICABLE'; svg.appendChild(badge);
+    }
+  });
+}
+
+function renderProblemTree(){
+  const central=document.getElementById('prob-central')?.value||'';
+  drawTree('tree-problem-svg',central,
+    S.efectos.filter(e=>e.text),
+    S.causas.filter(c=>c.text),
+    {
+      central:'#C62828',
+      topColor:e=>TIPO_EF_COLORS[e.tipo]||'#880E4F',
+      botColor:c=>TIPO_CAUSA_COLORS[c.tipo]||'#E65100'
+    }, true
+  );
+}
+
+function renderObjTree(){
+  const central=document.getElementById('obj-central')?.value||'';
+  const finUlt=document.getElementById('fin-ult-input')?.value||'';
+  const allFins=[
+    ...S.finesDir.map(f=>({text:f,tipo:'dir'})),
+    ...S.finesInd.map(f=>({text:f,tipo:'ind'})),
+    ...(finUlt?[{text:finUlt,tipo:'ult'}]:[])
+  ];
+  const allMeds=[
+    ...S.mediosPn.map(m=>({text:m,tipo:'pn'})),
+    ...S.mediosFund.map(m=>({text:m,tipo:'fund'}))
+  ];
+  drawTree('tree-obj-svg',central,
+    allFins.filter(f=>f.text),
+    allMeds.filter(m=>m.text),
+    {
+      central:'#1B5E20',
+      topColor:f=>f.tipo==='dir'?'#AD1457':f.tipo==='ind'?'#1565C0':'#2E7D32',
+      botColor:m=>m.tipo==='pn'?'#2E7D32':'#00695C'
+    }
+  );
+}
+
+// ═══════════════════════════════════════════════════════
+// STEP 2 → 3
+// ═══════════════════════════════════════════════════════
+function positiveTransform(text){
+  if(!text) return '';
+  const map=[
+    ['no accede','accede adecuadamente a'],['no cuenta con','cuenta con'],
+    ['ausencia de','provisión garantizada de'],['falta de','acceso asegurado a'],
+    ['déficit de','cobertura óptima de'],['escasez de','disponibilidad de'],
+    ['insuficiente cobertura','cobertura suficiente de'],['inadecuado','adecuado'],
+    ['insuficiente','suficiente'],['deficiente','óptimo'],['precario','adecuado'],
+    ['alto índice de','reducción significativa de'],['inexistencia de','existencia de'],
+    ['limitado acceso','acceso ampliado'],['limitada cobertura','cobertura ampliada'],
+    ['no existe','existe'],['sin tratamiento','con tratamiento adecuado'],
+    ['ha colapsado','funciona correctamente'],['fallas en','correcto funcionamiento de'],
+    ['no conoce','conoce'],['ineficiente','eficiente'],
+    ['contaminación de','calidad aceptable de'],
+    ['interrupciones','continuidad del servicio'],
+  ];
+  let r=text.toLowerCase().trim();
+  map.forEach(([neg,pos])=>{if(r.includes(neg))r=r.replace(neg,pos);});
+  return r.charAt(0).toUpperCase()+r.slice(1);
+}
+
+function goS3(){
+  const central=document.getElementById('prob-central').value.trim();
+  if(!central){alert('Por favor ingrese el problema central.');return;}
+  // Save current cause/effect text
+  document.querySelectorAll('#causes-list .cause-item').forEach((el,i)=>{
+    if(S.causas[i]) S.causas[i].text=el.querySelector('input[type=text]').value;
+  });
+  document.querySelectorAll('#effects-list .effect-item').forEach((el,i)=>{
+    if(S.efectos[i]) S.efectos[i].text=el.querySelector('input[type=text]').value;
+  });
+
+  // Auto-generate objective central
+  document.getElementById('obj-central').value=positiveTransform(central);
+
+  // Medios de primer nivel (from causas directas modificables)
+  const cd=S.causas.filter(c=>c.modificable&&c.text&&(c.tipo==='cdo'||c.tipo==='cda'));
+  S.mediosPn=cd.map(c=>positiveTransform(c.text));
+  // Medios fundamentales (from causas indirectas modificables)
+  const ci=S.causas.filter(c=>c.modificable&&c.text&&c.tipo==='ci');
+  S.mediosFund=ci.map(c=>positiveTransform(c.text));
+  // Fines directos (from efectos directos)
+  const ed=S.efectos.filter(e=>e.text&&e.tipo==='ed');
+  S.finesDir=ed.map(e=>positiveTransform(e.text));
+  // Fines indirectos
+  const ei=S.efectos.filter(e=>e.text&&e.tipo==='ei');
+  S.finesInd=ei.map(e=>positiveTransform(e.text));
+  // Fin último
+  const ef=S.efectos.find(e=>e.tipo==='ef'&&e.text);
+  if(ef) document.getElementById('fin-ult-input').value=positiveTransform(ef.text);
+
+  buildMediosList();
+  buildFinesList();
+  goStep(3);
+  setTimeout(renderObjTree,80);
+}
+
+function buildMediosList(){
+  const pnEl=document.getElementById('medios-pn-list'); pnEl.innerHTML='';
+  S.mediosPn.forEach((m,i)=>{
+    const d=document.createElement('div');d.className='medio-item medio-pn';
+    d.innerHTML=`<span class="pill" style="background:#C8E6C9;color:#1B5E20;flex-shrink:0;">M.1er Niv.</span><input type="text" value="${m}" oninput="S.mediosPn[${i}]=this.value;renderObjTree()"/>`;
+    pnEl.appendChild(d);
+  });
+  const fundEl=document.getElementById('medios-fund-list'); fundEl.innerHTML='';
+  S.mediosFund.forEach((m,i)=>{
+    const d=document.createElement('div');d.className='medio-item medio-fund';
+    d.innerHTML=`<span class="pill" style="background:#B2DFDB;color:#00695C;flex-shrink:0;">M.Fund.</span><input type="text" value="${m}" oninput="S.mediosFund[${i}]=this.value;renderObjTree()"/>`;
+    fundEl.appendChild(d);
+  });
+  if(!S.mediosFund.length) document.getElementById('medios-fund-list').innerHTML='<p style="font-size:.82rem;color:var(--mu);padding:8px 0;">No hay causas indirectas (CI) modificables. Agregue causas de tipo "CI" en el Paso 2.</p>';
+}
+
+function buildFinesList(){
+  const dEl=document.getElementById('fins-dir-list'); dEl.innerHTML='';
+  S.finesDir.forEach((f,i)=>{
+    const d=document.createElement('div');d.className='fin-item fin-dir';
+    d.innerHTML=`<span class="pill pill-ed" style="flex-shrink:0;">Fin Dir.</span><input type="text" value="${f}" oninput="S.finesDir[${i}]=this.value;renderObjTree()"/>`;
+    dEl.appendChild(d);
+  });
+  const iEl=document.getElementById('fins-ind-list'); iEl.innerHTML='';
+  S.finesInd.forEach((f,i)=>{
+    const d=document.createElement('div');d.className='fin-item fin-ind';
+    d.innerHTML=`<span class="pill pill-ei" style="flex-shrink:0;">Fin Ind.</span><input type="text" value="${f}" oninput="S.finesInd[${i}]=this.value;renderObjTree()"/>`;
+    iEl.appendChild(d);
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// STEP 3 → 4
+// ═══════════════════════════════════════════════════════
+function goS4(){
+  S.objCentral=document.getElementById('obj-central').value;
+  S.horizonte=document.getElementById('obj-horizonte').value;
+  document.querySelectorAll('#medios-pn-list input').forEach((inp,i)=>{if(S.mediosPn[i]!==undefined)S.mediosPn[i]=inp.value;});
+  document.querySelectorAll('#medios-fund-list input').forEach((inp,i)=>{if(S.mediosFund[i]!==undefined)S.mediosFund[i]=inp.value;});
+  document.querySelectorAll('#fins-dir-list input').forEach((inp,i)=>{if(S.finesDir[i]!==undefined)S.finesDir[i]=inp.value;});
+  document.querySelectorAll('#fins-ind-list input').forEach((inp,i)=>{if(S.finesInd[i]!==undefined)S.finesInd[i]=inp.value;});
+  if(!S.actores.length) S.actores=[{nombre:'',tipo:'Gobierno local',posicion:'Neutral',poder:'Medio',interes:'Medio'}];
+  buildActors4(); goStep(4); setTimeout(renderPIMatrix,80);
+}
+
+// ═══════════════════════════════════════════════════════
+// ACTORS (STEP 4)
+// ═══════════════════════════════════════════════════════
+const TIPOS_ACT=['Gobierno local','Gobierno regional','Comunidad','ONG','Empresa','Gremio','Academia','Cooperante internacional','Otro'];
+const POSICIONES=['Promotor activo','Favorable','Neutral','Contrario','Muy contrario'];
+const POS_COLORS={'Promotor activo':'#27AE60','Favorable':'#2980B9','Neutral':'#7F8C8D','Contrario':'#E67E22','Muy contrario':'#E74C3C'};
+
+function addActor4(){if(S.actores.length>=12){alert('Máximo 12 actores.');return;}S.actores.push({nombre:'',tipo:'Comunidad',posicion:'Neutral',poder:'Medio',interes:'Medio'});buildActors4();renderPIMatrix();}
+function removeActor4(i){S.actores.splice(i,1);buildActors4();renderPIMatrix();}
+
+function buildActors4(){
+  const tb=document.getElementById('actors-tbody4'); tb.innerHTML='';
+  S.actores.forEach((a,i)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td style="font-weight:700;color:var(--tmd);width:24px">${i+1}</td>
+      <td><input type="text" value="${a.nombre}" placeholder="Actor / Institución" oninput="S.actores[${i}].nombre=this.value;renderPIMatrix()"/></td>
+      <td><select onchange="S.actores[${i}].tipo=this.value">${TIPOS_ACT.map(t=>`<option ${t===a.tipo?'selected':''}>${t}</option>`).join('')}</select></td>
+      <td><select onchange="S.actores[${i}].posicion=this.value;renderPIMatrix()">${POSICIONES.map(p=>`<option ${p===a.posicion?'selected':''}>${p}</option>`).join('')}</select></td>
+      <td><select onchange="S.actores[${i}].poder=this.value;renderPIMatrix()"><option ${a.poder==='Alto'?'selected':''}>Alto</option><option ${a.poder==='Medio'?'selected':''}>Medio</option><option ${a.poder==='Bajo'?'selected':''}>Bajo</option></select></td>
+      <td><select onchange="S.actores[${i}].interes=this.value;renderPIMatrix()"><option ${a.interes==='Alto'?'selected':''}>Alto</option><option ${a.interes==='Medio'?'selected':''}>Medio</option><option ${a.interes==='Bajo'?'selected':''}>Bajo</option></select></td>
+      <td><button class="btn btn-danger" onclick="removeActor4(${i})">×</button></td>`;
+    tb.appendChild(tr);
+  });
+}
+
+function renderPIMatrix(){
+  const wrap=document.getElementById('pi-matrix-wrap');
+  const W=wrap.clientWidth-28||660, H=Math.max(340,W*0.52);
+  const M={top:38,right:22,bottom:46,left:52};
+  const IW=W-M.left-M.right, IH=H-M.top-M.bottom;
+  d3.select('#pi-svg').selectAll('*').remove();
+  const svg=d3.select('#pi-svg').attr('width',W).attr('height',H);
+  const g=svg.append('g').attr('transform',`translate(${M.left},${M.top})`);
+  const lvl={'Alto':3,'Medio':2,'Bajo':1};
+  const x=d3.scaleLinear().domain([0.5,3.5]).range([0,IW]);
+  const y=d3.scaleLinear().domain([0.5,3.5]).range([IH,0]);
+  [{x1:0,y1:0,x2:IW/2,y2:IH/2,fill:'#FFF3E0',lbl:'Mantener\nSatisfecho',lx:IW/4,ly:IH/4},
+   {x1:IW/2,y1:0,x2:IW/2,y2:IH/2,fill:'#E8F5E9',lbl:'Gestionar\nde Cerca',lx:IW*3/4,ly:IH/4},
+   {x1:0,y1:IH/2,x2:IW/2,y2:IH/2,fill:'#F5F5F5',lbl:'Monitorear',lx:IW/4,ly:IH*3/4},
+   {x1:IW/2,y1:IH/2,x2:IW/2,y2:IH/2,fill:'#E3F2FD',lbl:'Mantener\nInformado',lx:IW*3/4,ly:IH*3/4}
+  ].forEach(q=>{
+    g.append('rect').attr('x',q.x1).attr('y',q.y1).attr('width',q.x2).attr('height',q.y2).attr('fill',q.fill).attr('opacity',0.85);
+    q.lbl.split('\n').forEach((l,li)=>g.append('text').attr('x',q.lx).attr('y',q.ly+li*13).attr('text-anchor','middle').attr('font-size',10.5).attr('font-family','Source Sans 3,sans-serif').attr('font-weight','700').attr('fill','#BDBDBD').text(l));
+  });
+  g.append('line').attr('x1',IW/2).attr('y1',0).attr('x2',IW/2).attr('y2',IH).attr('stroke','#BDBDBD').attr('stroke-width',1.5).attr('stroke-dasharray','5,3');
+  g.append('line').attr('x1',0).attr('y1',IH/2).attr('x2',IW).attr('y2',IH/2).attr('stroke','#BDBDBD').attr('stroke-width',1.5).attr('stroke-dasharray','5,3');
+  ['Bajo','Medio','Alto'].forEach((l,i)=>{
+    g.append('text').attr('x',(i+1)*IW/3-IW/6).attr('y',IH+30).attr('text-anchor','middle').attr('font-size',10).attr('fill','#888').text(l);
+    g.append('text').attr('x',-9).attr('y',IH-(i+1)*IH/3+IH/6).attr('text-anchor','end').attr('dominant-baseline','middle').attr('font-size',10).attr('fill','#888').text(l);
+  });
+  g.append('text').attr('x',IW/2).attr('y',IH+42).attr('text-anchor','middle').attr('font-size',11).attr('font-weight','700').attr('fill','#555').text('← Nivel de Interés →');
+  g.append('text').attr('transform','rotate(-90)').attr('x',-IH/2).attr('y',-40).attr('text-anchor','middle').attr('font-size',11).attr('font-weight','700').attr('fill','#555').text('← Nivel de Poder →');
+  const placed=[];
+  function jitter(xv,yv){let ox=0,oy=0,tries=0;while(tries<20){const nx=xv+ox,ny=yv+oy;if(!placed.find(p=>Math.abs(p[0]-nx)<22&&Math.abs(p[1]-ny)<22)){placed.push([nx,ny]);return[nx,ny];}ox=(Math.random()-.5)*28;oy=(Math.random()-.5)*28;tries++;}placed.push([xv,yv]);return[xv,yv];}
+  S.actores.forEach(a=>{
+    if(!a.nombre) return;
+    const [px,py]=jitter(x(lvl[a.interes]||2),y(lvl[a.poder]||2));
+    const col=POS_COLORS[a.posicion]||'#7F8C8D';
+    g.append('circle').attr('cx',px).attr('cy',py).attr('r',10).attr('fill',col).attr('stroke','#fff').attr('stroke-width',2).attr('opacity',0.88)
+      .on('mouseover',function(event){showTT(event,`<div class="tt-name">${a.nombre}</div><div class="tt-row"><span class="tt-k">Tipo:</span> ${a.tipo}</div><div class="tt-row"><span class="tt-k">Posición:</span> ${a.posicion}</div><div class="tt-row"><span class="tt-k">Poder:</span> ${a.poder} · Interés: ${a.interes}</div>`);})
+      .on('mousemove',moveTT).on('mouseout',hideTT);
+    g.append('text').attr('x',px).attr('y',py+19).attr('text-anchor','middle').attr('font-size',9).attr('font-family','Source Sans 3,sans-serif').attr('font-weight','600').attr('fill','#333').text(a.nombre.length>14?a.nombre.slice(0,13)+'…':a.nombre);
+  });
+  g.append('rect').attr('x',0).attr('y',0).attr('width',IW).attr('height',IH).attr('fill','none').attr('stroke','#BDBDBD').attr('stroke-width',1.5);
+}
+
+// ═══════════════════════════════════════════════════════
+// STEP 4 → 5
+// ═══════════════════════════════════════════════════════
+function goS5(){
+  document.querySelectorAll('#actors-tbody4 input[type=text]').forEach((inp,i)=>{if(S.actores[i])S.actores[i].nombre=inp.value;});
+  const p=S.proyecto;
+  document.getElementById('s5-title').textContent=p.nombre||'Alternativas de Solución';
+  document.getElementById('s5-sub').textContent=`${p.region||''} · ${p.sector||''} · ${p.nivel||''}`;
+  // Show medios fundamentales
+  const mfEl=document.getElementById('mf-display');
+  if(S.mediosFund.length){
+    mfEl.innerHTML=S.mediosFund.map((m,i)=>`<div>🔸 <strong>MF${i+1}:</strong> ${m}</div>`).join('');
+  } else {
+    mfEl.textContent='No se identificaron medios fundamentales. Regrese al Paso 2 y agregue causas de tipo CI modificables.';
+  }
+  if(!S.intervenciones.length) addPrio();
+  buildPrio(); updateIndicators(); goStep(5);
+}
+
+// ═══════════════════════════════════════════════════════
+// ALTERNATIVES TABLE
+// ═══════════════════════════════════════════════════════
+function addPrio(){if(S.intervenciones.length>=10){alert('Máximo 10 alternativas.');return;}S.intervenciones.push({nombre:'',ft:3,ff:3,ie:3,pc:3,so:3});buildPrio();}
+function removePrio(i){S.intervenciones.splice(i,1);buildPrio();updateIndicators();}
+function calcScore(p){return((p.ft+p.ff+p.ie+p.pc+p.so)/5).toFixed(2);}
+
+function buildPrio(){
+  const tb=document.getElementById('prio-tbody'); tb.innerHTML='';
+  S.intervenciones.forEach((p,i)=>{
+    const sc=parseFloat(calcScore(p));
+    const cls=sc>=4?'score-high':sc>=3?'score-mid':'score-low';
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><input type="text" value="${p.nombre}" placeholder="Alternativa ${i+1}" oninput="S.intervenciones[${i}].nombre=this.value;updateIndicators()"/></td>
+      ${['ft','ff','ie','pc','so'].map(k=>`<td><input type="number" min="1" max="5" value="${p[k]}" oninput="S.intervenciones[${i}].${k}=+this.value;rebuildScores();updateIndicators()"/></td>`).join('')}
+      <td><span class="${cls}">${sc}</span></td>
+      <td><button class="btn btn-danger" onclick="removePrio(${i})">×</button></td>`;
+    tb.appendChild(tr);
+  });
+}
+function rebuildScores(){
+  S.intervenciones.forEach((p,i)=>{
+    ['ft','ff','ie','pc','so'].forEach((k,j)=>{
+      const inp=document.querySelector(`#prio-tbody tr:nth-child(${i+1}) td:nth-child(${j+2}) input`);
+      if(inp) p[k]=parseFloat(inp.value)||3;
+    });
+  });
+  document.querySelectorAll('#prio-tbody tr').forEach((tr,i)=>{
+    const sc=parseFloat(calcScore(S.intervenciones[i]));
+    const cls=sc>=4?'score-high':sc>=3?'score-mid':'score-low';
+    const span=tr.querySelector('td:nth-child(7) span');
+    if(span){span.className=cls;span.textContent=sc.toFixed(2);}
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// INDICATORS
+// ═══════════════════════════════════════════════════════
+function updateIndicators(){
+  const p=S.proyecto;
+  document.getElementById('ind-brecha-tipo').textContent=p.brecha||'—';
+  const mod=S.causas.filter(c=>c.modificable&&c.text).length;
+  const nmod=S.causas.filter(c=>!c.modificable&&c.text).length;
+  document.getElementById('ind-causas-mod').textContent=`${mod} mod. / ${nmod} no mod.`;
+  document.getElementById('ind-causas-mod-sub').textContent=`Total: ${S.causas.filter(c=>c.text).length} causas`;
+  document.getElementById('ind-efectos').textContent=S.efectos.filter(e=>e.text).length||'—';
+  const fav=S.actores.filter(a=>['Promotor activo','Favorable'].includes(a.posicion)).length;
+  const con=S.actores.filter(a=>['Contrario','Muy contrario'].includes(a.posicion)).length;
+  document.getElementById('ind-actores').textContent=`${fav} fav. / ${con} cont.`;
+  document.getElementById('ind-mf').textContent=S.mediosFund.filter(m=>m).length||'—';
+  const scored=[...S.intervenciones].sort((a,b)=>parseFloat(calcScore(b))-parseFloat(calcScore(a)));
+  if(scored.length&&scored[0].nombre){
+    document.getElementById('ind-best').textContent=scored[0].nombre;
+    document.getElementById('ind-best-sub').textContent=`Puntaje: ${calcScore(scored[0])}/5.00`;
+  }
+  const lowFin=S.intervenciones.filter(p2=>p2.ff<=2).length;
+  document.getElementById('ind-bfin').textContent=S.intervenciones.length?((lowFin/S.intervenciones.length)*100).toFixed(0)+'%':'—';
+  const avg=scored.length?scored.reduce((a,b)=>a+parseFloat(calcScore(b)),0)/scored.length:null;
+  const vEl=document.getElementById('ind-viab');
+  if(avg!==null){
+    const col=avg>=4?'#27AE60':avg>=3?'#F39C12':'#E74C3C';
+    vEl.innerHTML=`<span class="semaforo" style="background:${col}"></span>${avg>=4?'Alta':avg>=3?'Media':'Baja'} (${avg.toFixed(2)})`;
+  } else vEl.textContent='—';
+}
+
+// ═══════════════════════════════════════════════════════
+// FICHA RESUMEN (Invierte.pe)
+// ═══════════════════════════════════════════════════════
+function generateFicha(){
+  rebuildScores(); updateIndicators();
+  const p=S.proyecto;
+  const ranked=[...S.intervenciones].sort((a,b)=>parseFloat(calcScore(b))-parseFloat(calcScore(a)));
+  const bestActor=S.actores.filter(a=>['Promotor activo','Favorable'].includes(a.posicion)).sort((a,b)=>(b.poder==='Alto'?3:b.poder==='Medio'?2:1)-(a.poder==='Alto'?3:a.poder==='Medio'?2:1))[0];
+  const causasModHTML=S.causas.filter(c=>c.modificable&&c.text).map(c=>`<li>${c.text} <span style="font-size:.71rem;color:var(--mu)">(${TIPO_CAUSA_LABELS[c.tipo]||c.tipo})</span></li>`).join('');
+  const causasNmodHTML=S.causas.filter(c=>!c.modificable&&c.text).map(c=>`<li style="color:#C62828;">${c.text} <span style="font-size:.71rem">(NO modificable — excluida del árbol de medios)</span></li>`).join('');
+  const efectosHTML=S.efectos.filter(e=>e.text).map(e=>`<li>${e.text} <span style="font-size:.71rem;color:var(--mu)">(${TIPO_EF_LABELS[e.tipo]||e.tipo})</span></li>`).join('');
+  const mediosPnHTML=S.mediosPn.filter(m=>m).map(m=>`<li>${m}</li>`).join('');
+  const mediosFundHTML=S.mediosFund.filter(m=>m).map((m,i)=>`<li><strong>MF${i+1}:</strong> ${m}</li>`).join('');
+  const finesHTML=[...S.finesDir.map(f=>`<li>${f} <span style="font-size:.71rem;color:var(--ed)">(Fin directo)</span></li>`),
+    ...S.finesInd.map(f=>`<li>${f} <span style="font-size:.71rem;color:#1565C0">(Fin indirecto)</span></li>`)].join('');
+  const finUlt=document.getElementById('fin-ult-input')?.value||'—';
+  const actoresHTML=S.actores.filter(a=>a.nombre).map(a=>`<li>${a.nombre} — <strong>${a.posicion}</strong> · Poder: ${a.poder} · Interés: ${a.interes}</li>`).join('');
+  const altHTML=ranked.filter(r=>r.nombre).map((r,i)=>`<li><strong>${i+1}. ${r.nombre}</strong> — Puntaje: ${calcScore(r)}/5.00 (Técnica:${r.ft} Financiera:${r.ff} Impacto:${r.ie} Pertinencia:${r.pc} Sostenibilidad:${r.so})</li>`).join('');
+  const rec=ranked[0]?.nombre
+    ? `La alternativa de mayor viabilidad es <strong>"${ranked[0].nombre}"</strong> con puntaje ${calcScore(ranked[0])}/5.00. ${bestActor?`El actor con mayor capacidad de respaldo es <strong>${bestActor.nombre}</strong> (${bestActor.posicion}).`:''} Conforme §1.4.4 Invierte.pe, esta alternativa deberá desarrollarse en acciones concretas que atiendan los Medios Fundamentales identificados, especialmente: ${S.mediosFund.filter(m=>m).slice(0,2).join('; ') || '(definir medios fundamentales en Paso 3)'}. Se recomienda plantear al menos una alternativa adicional para comparación.`
+    : 'Complete la tabla de alternativas para generar la recomendación.';
+
+  const wrap=document.getElementById('ficha-wrap');
+  wrap.style.display='block';
+  wrap.innerHTML=`
+    <div class="ficha-hdr">📄 Ficha de Diagnóstico — Identificación del Proyecto de Inversión · GRISE-UNPRG · Invierte.pe (2024)</div>
+    <div class="ficha-sec">
+      <div class="ficha-sec-title">1. Datos del Proyecto y Territorio (§1.1 Invierte.pe)</div>
+      <div class="ficha-row"><span class="ficha-key">Proyecto:</span><span class="ficha-val">${p.nombre||'—'}</span></div>
+      <div class="ficha-row"><span class="ficha-key">Organización / UEI:</span><span class="ficha-val">${p.org||'—'}${p.uei?' · '+p.uei:''}</span></div>
+      <div class="ficha-row"><span class="ficha-key">Territorio:</span><span class="ficha-val">${p.distrito||'—'}, ${p.provincia||'—'} — ${p.region||'—'}</span></div>
+      <div class="ficha-row"><span class="ficha-key">Sector (Invierte.pe):</span><span class="ficha-val">${p.sector||'—'}</span></div>
+      <div class="ficha-row"><span class="ficha-key">Tipo de Brecha:</span><span class="ficha-val">${p.brecha||'—'}</span></div>
+      <div class="ficha-row"><span class="ficha-key">Población beneficiaria:</span><span class="ficha-val">${p.poblacion?p.poblacion+' personas':'No especificada'}</span></div>
+      <div class="ficha-row"><span class="ficha-key">Fecha del diagnóstico:</span><span class="ficha-val">${p.fecha||'—'}</span></div>
+      <div class="ficha-row"><span class="ficha-key">Nivel de intervención:</span><span class="ficha-val">${p.nivel||'—'}</span></div>
+    </div>
+    <div class="sep"></div>
+    <div class="ficha-sec">
+      <div class="ficha-sec-title">2. Problema Central y Análisis de Causas (§1.3 Invierte.pe)</div>
+      <div class="ficha-row"><span class="ficha-key">Problema central:</span><span class="ficha-val">${document.getElementById('prob-central')?.value||'—'}</span></div>
+      <div class="ficha-row"><span class="ficha-key">Indicador del problema:</span><span class="ficha-val">${document.getElementById('prob-indicador')?.value||'—'}</span></div>
+      <div style="margin-top:8px;font-size:.77rem;font-weight:700;color:var(--gdk);">Causas MODIFICABLES (incluidas en el árbol de medios):</div>
+      <ul class="ficha-list">${causasModHTML||'<li>No registradas</li>'}</ul>
+      ${causasNmodHTML?`<div style="margin-top:7px;font-size:.77rem;font-weight:700;color:#C62828;">Causas NO modificables (excluidas del proyecto):</div><ul class="ficha-list">${causasNmodHTML}</ul>`:''}
+      <div style="margin-top:7px;font-size:.77rem;font-weight:700;color:var(--ed);">Efectos:</div>
+      <ul class="ficha-list">${efectosHTML||'<li>No registrados</li>'}</ul>
+    </div>
+    <div class="sep"></div>
+    <div class="ficha-sec">
+      <div class="ficha-sec-title">3. Árbol de Medios y Fines — Objetivo Central (§1.4 Invierte.pe)</div>
+      <div class="ficha-row"><span class="ficha-key">Objetivo central:</span><span class="ficha-val">${S.objCentral||'—'}</span></div>
+      <div class="ficha-row"><span class="ficha-key">Horizonte:</span><span class="ficha-val">${S.horizonte||'—'}</span></div>
+      <div style="margin-top:7px;font-size:.77rem;font-weight:700;color:var(--gmd);">Medios de Primer Nivel (causas directas → positivo):</div>
+      <ul class="ficha-list">${mediosPnHTML||'<li>No registrados</li>'}</ul>
+      <div style="margin-top:7px;font-size:.77rem;font-weight:700;color:var(--tdk);">Medios Fundamentales (causas indirectas → base para alternativas):</div>
+      <ul class="ficha-list">${mediosFundHTML||'<li>No registrados</li>'}</ul>
+      <div style="margin-top:7px;font-size:.77rem;font-weight:700;color:var(--ed);">Fines:</div>
+      <ul class="ficha-list">${finesHTML||'<li>No registrados</li>'}</ul>
+      <div class="ficha-row" style="margin-top:6px;"><span class="ficha-key">Fin último:</span><span class="ficha-val">${finUlt}</span></div>
+    </div>
+    <div class="sep"></div>
+    <div class="ficha-sec">
+      <div class="ficha-sec-title">4. Otros Agentes Involucrados (§1.2.4 Invierte.pe)</div>
+      <ul class="ficha-list">${actoresHTML||'<li>No registrados</li>'}</ul>
+    </div>
+    <div class="sep"></div>
+    <div class="ficha-sec">
+      <div class="ficha-sec-title">5. Alternativas de Solución — Ranking (§1.4.4 Invierte.pe)</div>
+      <ul class="ficha-list">${altHTML||'<li>No registradas</li>'}</ul>
+    </div>
+    <div class="rec-box">
+      <div class="rec-title">⭐ Recomendación Automática — Invierte.pe</div>
+      <div class="rec-text">${rec}</div>
+    </div>`;
+  wrap.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ═══════════════════════════════════════════════════════
+// DOWNLOAD PDF
+// ═══════════════════════════════════════════════════════
+function downloadPDF(){
+  // Always generate ficha first
+  generateFicha();
+  rebuildScores(); updateIndicators();
+
+  const p = S.proyecto;
+  const today = new Date().toLocaleDateString('es-PE',{year:'numeric',month:'long',day:'numeric'});
+  const ranked = [...S.intervenciones].sort((a,b)=>parseFloat(calcScore(b))-parseFloat(calcScore(a)));
+
+  // ── Helpers ──
+  const listHTML = (arr, emptyMsg) => arr.length
+    ? arr.map(t=>`<li>${t}</li>`).join('')
+    : `<li style="color:#888">${emptyMsg}</li>`;
+
+  const causasMod = S.causas.filter(c=>c.modificable&&c.text);
+  const causasNmod = S.causas.filter(c=>!c.modificable&&c.text);
+  const efectos = S.efectos.filter(e=>e.text);
+  const actores = S.actores.filter(a=>a.nombre);
+  const finUlt = document.getElementById('fin-ult-input')?.value||'—';
+  const probCentral = document.getElementById('prob-central')?.value||'—';
+  const probIndicador = document.getElementById('prob-indicador')?.value||'—';
+  const objCentral = S.objCentral||'—';
+
+  // ── Alternativas table rows ──
+  const altRows = ranked.filter(r=>r.nombre).map((r,i)=>{
+    const sc = parseFloat(calcScore(r));
+    const bg = sc>=4?'#C8E6C9':sc>=3?'#FFF9C4':'#FFCDD2';
+    const fc = sc>=4?'#1B5E20':sc>=3?'#795548':'#B71C1C';
+    return `<tr>
+      <td style="text-align:left;font-weight:700">${i+1}. ${r.nombre||'—'}</td>
+      <td>${r.ft}</td><td>${r.ff}</td><td>${r.ie}</td><td>${r.pc}</td><td>${r.so}</td>
+      <td><span style="background:${bg};color:${fc};padding:2px 8px;border-radius:99px;font-weight:700;font-size:9pt">${sc.toFixed(2)}</span></td>
+    </tr>`;
+  }).join('');
+
+  // ── Actors table rows ──
+  const actorRows = actores.map(a=>{
+    const posColor={'Promotor activo':'#1B5E20','Favorable':'#4CAF50','Neutral':'#9E9E9E','Contrario':'#F44336','Muy contrario':'#B71C1C'}[a.posicion]||'#666';
+    return `<tr>
+      <td style="font-weight:700">${a.nombre}</td>
+      <td>${a.tipo}</td>
+      <td><span style="color:${posColor};font-weight:700">${a.posicion}</span></td>
+      <td>${a.poder}</td>
+      <td>${a.interes}</td>
+    </tr>`;
+  }).join('');
+
+  // ── Recommendation ──
+  const bestActor = actores.filter(a=>['Promotor activo','Favorable'].includes(a.posicion))
+    .sort((a,b)=>(b.poder==='Alto'?3:b.poder==='Medio'?2:1)-(a.poder==='Alto'?3:a.poder==='Medio'?2:1))[0];
+  const rec = ranked[0]?.nombre
+    ? `La alternativa de mayor viabilidad es "<strong>${ranked[0].nombre}</strong>" con puntaje ${calcScore(ranked[0])}/5.00. ${bestActor?`El actor con mayor capacidad de respaldo es <strong>${bestActor.nombre}</strong> (${bestActor.posicion}).`:''} Se recomienda plantear acciones concretas que atiendan los Medios Fundamentales identificados.`
+    : 'Complete la tabla de alternativas para generar la recomendación.';
+
+  // ── Average score metrics ──
+  const avg = ranked.length ? (ranked.reduce((a,b)=>a+parseFloat(calcScore(b)),0)/ranked.length).toFixed(2) : null;
+  const viabColor = avg>=4?'#27AE60':avg>=3?'#F39C12':'#E74C3C';
+  const viabLabel = avg>=4?'Alta':avg>=3?'Media':'Baja';
+  const modCount = causasMod.length;
+  const nmodCount = causasNmod.length;
+  const favCount = actores.filter(a=>['Promotor activo','Favorable'].includes(a.posicion)).length;
+  const conCount = actores.filter(a=>['Contrario','Muy contrario'].includes(a.posicion)).length;
+
+  const docHTML = `<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#1A2332;line-height:1.55;}
+
+/* PORTADA */
+.cover{background:linear-gradient(135deg,#1B5E20 0%,#00695C 100%);color:#fff;padding:48px 40px 36px;position:relative;}
+.cover-badge{background:rgba(255,255,255,.18);color:#fff;display:inline-block;padding:4px 14px;border-radius:99px;font-size:8.5pt;font-weight:700;letter-spacing:.07em;text-transform:uppercase;margin-bottom:16px;}
+.cover h1{font-size:22pt;font-weight:700;line-height:1.2;margin-bottom:6px;color:#fff;}
+.cover h1 span{color:#FFD54F;}
+.cover-meta{font-size:9pt;color:rgba(255,255,255,.65);margin-top:8px;line-height:1.6;}
+.cover-proj{margin-top:14px;font-size:11pt;color:#E8F5E9;font-weight:700;line-height:1.4;}
+.cover-footer{position:absolute;bottom:16px;right:32px;font-size:8pt;color:rgba(255,255,255,.45);}
+
+/* SECTIONS */
+.section{padding:18px 32px 6px;border-bottom:1px solid #E2E8F0;}
+.section:last-child{border-bottom:none;}
+.sec-title{font-size:11.5pt;font-weight:700;color:#1B5E20;border-bottom:2px solid #C8E6C9;padding-bottom:5px;margin-bottom:10px;}
+.sub-title{font-size:10pt;font-weight:700;color:#00695C;margin:12px 0 5px;}
+
+/* KPI ROW */
+.kpi-row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;}
+.kpi{flex:1;min-width:90px;border:1.5px solid #D5CFC4;border-radius:7px;padding:8px 10px;background:#F5F5F5;}
+.kpi-lbl{font-size:7.5pt;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#6B7280;margin-bottom:3px;}
+.kpi-val{font-size:12pt;font-weight:700;color:#1A2332;}
+.kpi-sub{font-size:8pt;color:#6B7280;margin-top:1px;}
+
+/* TABLES */
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:9pt;}
+th{background:#1A2332;color:#E0F2F1;padding:6px 8px;text-align:center;font-size:8pt;font-weight:700;text-transform:uppercase;letter-spacing:.04em;}
+th:first-child{text-align:left;}
+td{padding:5px 8px;border-bottom:1px solid #F0F0F0;text-align:center;vertical-align:middle;}
+td:first-child{text-align:left;}
+tr:nth-child(even) td{background:#F9F9F9;}
+.tbl-note{font-size:8pt;color:#6B7280;margin-top:3px;font-style:italic;}
+
+/* LISTS */
+ul.diag-list{list-style:none;padding:0;margin:6px 0;}
+ul.diag-list li{padding:3px 0 3px 14px;border-bottom:1px solid #F0F0F0;font-size:9pt;position:relative;}
+ul.diag-list li::before{content:"›";color:#00897B;font-weight:700;position:absolute;left:0;}
+
+/* CALLOUT */
+.box{border-left:4px solid #2E7D32;background:#E8F5E9;padding:8px 12px;margin:8px 0;font-size:9pt;color:#1A3A1A;border-radius:0 6px 6px 0;}
+.box-gold{border-left-color:#F57F17;background:#FFF8E1;color:#4E3600;}
+
+/* FICHA ROW */
+.ficha-row{display:flex;gap:8px;margin-bottom:4px;font-size:9pt;}
+.fk{font-weight:700;color:#1A2332;min-width:140px;flex-shrink:0;}
+.fv{color:#333;}
+
+/* FOOTER */
+.doc-footer{background:#F5F5F5;border-top:2px solid #D5CFC4;padding:8px 32px;display:flex;justify-content:space-between;font-size:8pt;color:#6B7280;}
+</style>
+</head><body>
+
+<!-- PORTADA -->
+<div class="cover">
+  <div class="cover-badge">SocioLogiTree AI · GRISE-UNPRG · Invierte.pe 2024</div>
+  <h1>Ficha de Diagnóstico<br>Participativo</h1>
+  <div class="cover-proj">${p.nombre||'Proyecto de Inversión Pública'}</div>
+  <div class="cover-meta">
+    ${p.org||'GRISE-UNPRG'}${p.uei?' · '+p.uei:''}<br>
+    ${p.distrito||'—'}, ${p.provincia||'—'} — ${p.region||'—'}<br>
+    Sector: ${p.sector||'—'} · Nivel: ${p.nivel||'—'} · Tipo de brecha: ${p.brecha||'—'}
+  </div>
+  <div class="cover-footer">Generado: ${today} · SocioLogiTree AI — GRISE-UNPRG</div>
+</div>
+
+<!-- RESUMEN EJECUTIVO KPI -->
+<div class="section">
+  <div class="sec-title">Resumen Ejecutivo</div>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-lbl">Causas modificables</div><div class="kpi-val" style="color:#1B5E20">${modCount}</div><div class="kpi-sub">incluidas en árbol de medios</div></div>
+    <div class="kpi"><div class="kpi-lbl">Causas no modificables</div><div class="kpi-val" style="color:#C62828">${nmodCount}</div><div class="kpi-sub">excluidas del proyecto</div></div>
+    <div class="kpi"><div class="kpi-lbl">Efectos identificados</div><div class="kpi-val">${efectos.length}</div><div class="kpi-sub">directos, indirectos, final</div></div>
+    <div class="kpi"><div class="kpi-lbl">Actores favorables</div><div class="kpi-val" style="color:#1B5E20">${favCount}</div><div class="kpi-sub">de ${actores.length} actores totales</div></div>
+    <div class="kpi"><div class="kpi-lbl">Actores contrarios</div><div class="kpi-val" style="color:#C62828">${conCount}</div><div class="kpi-sub">requieren estrategia</div></div>
+    <div class="kpi"><div class="kpi-lbl">Viabilidad general</div><div class="kpi-val" style="color:${viabColor}">${avg?viabLabel+' ('+avg+')':'—'}</div><div class="kpi-sub">promedio alternativas</div></div>
+  </div>
+  ${ranked[0]?.nombre?`<div class="box-gold"><strong>Alternativa recomendada:</strong> "${ranked[0].nombre}" — Puntaje: ${calcScore(ranked[0])}/5.00</div>`:''}
+</div>
+
+<!-- 1. DATOS DEL PROYECTO -->
+<div class="section">
+  <div class="sec-title">1. Datos del Proyecto y Territorio — §1.1 Invierte.pe</div>
+  <table>
+    <tr><th style="width:35%">Campo</th><th>Valor</th></tr>
+    <tr><td>Nombre del proyecto</td><td>${p.nombre||'—'}</td></tr>
+    <tr><td>Organización / UEI</td><td>${p.org||'—'}${p.uei?' · '+p.uei:''}</td></tr>
+    <tr><td>Territorio</td><td>${p.distrito||'—'}, ${p.provincia||'—'} — ${p.region||'—'}</td></tr>
+    <tr><td>Sector Invierte.pe</td><td>${p.sector||'—'}</td></tr>
+    <tr><td>Nivel de intervención</td><td>${p.nivel||'—'}</td></tr>
+    <tr><td>Tipo de brecha</td><td>${p.brecha||'—'}</td></tr>
+    <tr><td>Población beneficiaria</td><td>${p.poblacion?p.poblacion+' personas':'No especificada'}</td></tr>
+    <tr><td>Fecha del diagnóstico</td><td>${p.fecha||'—'}</td></tr>
+  </table>
+</div>
+
+<!-- 2. PROBLEMA CENTRAL Y CAUSAS -->
+<div class="section">
+  <div class="sec-title">2. Problema Central y Análisis de Causas — §1.3 Invierte.pe</div>
+  <div class="ficha-row"><span class="fk">Problema central:</span><span class="fv">${probCentral}</span></div>
+  <div class="ficha-row" style="margin-top:4px"><span class="fk">Indicador:</span><span class="fv">${probIndicador}</span></div>
+
+  <div class="sub-title">Causas modificables — incluidas en árbol de medios (${modCount})</div>
+  <ul class="diag-list">
+    ${causasMod.length ? causasMod.map(c=>`<li><strong>${c.text}</strong>${c.tipo?` <em style="color:#00695C;font-size:8.5pt">(${TIPO_CAUSA_LABELS?.[c.tipo]||c.tipo})</em>`:''} ${c.evidencia?`<br><span style="font-size:8.5pt;color:#555">Evidencia: ${c.evidencia}</span>`:''}</li>`).join('') : '<li>No registradas</li>'}
+  </ul>
+
+  <div class="sub-title" style="color:#C62828">Causas NO modificables — excluidas (${nmodCount})</div>
+  <ul class="diag-list">
+    ${causasNmod.length ? causasNmod.map(c=>`<li style="color:#C62828">${c.text} ${c.evidencia?`<br><span style="font-size:8.5pt;color:#888">Evidencia: ${c.evidencia}</span>`:''}</li>`).join('') : '<li>No se registraron causas no modificables</li>'}
+  </ul>
+
+  <div class="sub-title" style="color:#AD1457">Efectos identificados (${efectos.length})</div>
+  <ul class="diag-list">
+    ${efectos.length ? efectos.map(e=>`<li>${e.text}${e.tipo?` <em style="font-size:8.5pt;color:#888">(${TIPO_EF_LABELS?.[e.tipo]||e.tipo})</em>`:''} ${e.evidencia?`<br><span style="font-size:8.5pt;color:#555">Evidencia: ${e.evidencia}</span>`:''}</li>`).join('') : '<li>No registrados</li>'}
+  </ul>
+</div>
+
+<!-- 3. ÁRBOL DE MEDIOS Y FINES -->
+<div class="section">
+  <div class="sec-title">3. Árbol de Medios y Fines — §1.4 Invierte.pe</div>
+  <div class="ficha-row"><span class="fk">Objetivo central:</span><span class="fv">${objCentral}</span></div>
+  <div class="ficha-row" style="margin-top:3px"><span class="fk">Horizonte:</span><span class="fv">${S.horizonte||'—'}</span></div>
+
+  <div class="sub-title">Medios de Primer Nivel</div>
+  <ul class="diag-list">${listHTML(S.mediosPn.filter(m=>m), 'No registrados')}</ul>
+
+  <div class="sub-title">Medios Fundamentales (base para alternativas)</div>
+  <ul class="diag-list">${S.mediosFund.filter(m=>m).length ? S.mediosFund.filter(m=>m).map((m,i)=>`<li><strong>MF${i+1}:</strong> ${m}</li>`).join('') : '<li>No registrados</li>'}</ul>
+
+  <div class="sub-title">Fines</div>
+  <ul class="diag-list">
+    ${S.finesDir.filter(f=>f).map(f=>`<li>${f} <em style="color:#AD1457;font-size:8.5pt">(Fin directo)</em></li>`).join('')}
+    ${S.finesInd.filter(f=>f).map(f=>`<li>${f} <em style="color:#1565C0;font-size:8.5pt">(Fin indirecto)</em></li>`).join('')}
+    ${finUlt!=='—'?`<li><strong>${finUlt}</strong> <em style="color:#1B5E20;font-size:8.5pt">(Fin último)</em></li>`:''}
+  </ul>
+</div>
+
+<!-- 4. ACTORES -->
+${actores.length ? `
+<div class="section">
+  <div class="sec-title">4. Actores Involucrados — §1.2.4 Invierte.pe</div>
+  <table>
+    <tr><th>Nombre</th><th>Tipo</th><th>Posición</th><th>Poder</th><th>Interés</th></tr>
+    ${actorRows}
+  </table>
+</div>` : ''}
+
+<!-- 5. ALTERNATIVAS -->
+${ranked.filter(r=>r.nombre).length ? `
+<div class="section">
+  <div class="sec-title">5. Alternativas de Solución — Ranking Multicriterio — §1.4.4 Invierte.pe</div>
+  <table>
+    <tr><th>Alternativa</th><th>Técnica</th><th>Financiera</th><th>Impacto</th><th>Pertinencia</th><th>Sostenib.</th><th>Puntaje</th></tr>
+    ${altRows}
+  </table>
+  <div class="tbl-note">Escala: 1=muy desfavorable · 3=regular · 5=muy favorable. Puntaje = promedio de los 5 criterios.</div>
+  <div class="box" style="margin-top:12px"><strong>Recomendación automática:</strong> ${rec}</div>
+</div>` : ''}
+
+<!-- REFERENCIAS -->
+<div class="section">
+  <div style="font-size:8.5pt;color:#6B7280;line-height:1.7;padding:4px 0 10px;">
+    <strong>Referencias normativas:</strong> Ministerio de Economía y Finanzas — DGPMI (2024). <em>Guía General para la Identificación, Formulación y Evaluación de Proyectos de Inversión.</em> 4.ª edición. · Decreto Supremo N.º 027-2017-EF — Reglamento Invierte.pe.<br>
+    Elaborado con: <strong>SocioLogiTree AI — GRISE-UNPRG</strong> · Universidad Nacional Pedro Ruiz Gallo, Lambayeque, Perú.
+  </div>
+</div>
+
+<div class="doc-footer">
+  <span>SocioLogiTree AI — GRISE-UNPRG · Universidad Nacional Pedro Ruiz Gallo · Lambayeque, Perú</span>
+  <span>Ficha de Diagnóstico Invierte.pe · ${today}</span>
+</div>
+</body></html>`;
+
+  // Show overlay
+  const overlay = document.getElementById('pdf-overlay');
+  overlay.classList.add('show');
+
+  const filename = `SocioLogiTree_Diagnostico_${(p.nombre||'Proyecto').slice(0,35).replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ0-9\s]/g,'').trim().replace(/\s+/g,'_')}.pdf`;
+
+  const opt = {
+    margin:      [8, 8, 8, 8],
+    filename:    filename,
+    image:       { type:'jpeg', quality:0.97 },
+    html2canvas: { scale:2, useCORS:true, logging:false },
+    jsPDF:       { unit:'mm', format:'a4', orientation:'portrait' },
+    pagebreak:   { mode:['avoid-all','css','legacy'] }
+  };
+
+  const tmp = document.createElement('div');
+  tmp.style.cssText = 'position:absolute;left:-9999px;top:0;width:210mm;';
+  tmp.innerHTML = docHTML;
+  document.body.appendChild(tmp);
+
+  html2pdf().set(opt).from(tmp).save()
+    .then(()=>{ document.body.removeChild(tmp); overlay.classList.remove('show'); })
+    .catch(err=>{ document.body.removeChild(tmp); overlay.classList.remove('show'); console.error('PDF error:',err); alert('Error al generar PDF. Use Ctrl+P para imprimir desde el navegador.'); });
+}
+
+
+function copyFicha(){
+  const wrap=document.getElementById('ficha-wrap');
+  if(wrap.style.display==='none') generateFicha();
+  navigator.clipboard.writeText(wrap.innerText).then(()=>alert('✅ Ficha copiada al portapapeles.')).catch(()=>alert('Seleccione manualmente el texto de la ficha para copiarlo.'));
+}
+
+// ═══════════════════════════════════════════════════════
+// TOOLTIP
+// ═══════════════════════════════════════════════════════
+const tt=document.getElementById('tooltip');
+function showTT(e,html){tt.innerHTML=html;tt.classList.add('vis');moveTT(e);}
+function moveTT(e){let x=e.clientX+14,y=e.clientY-10;if(x+230>window.innerWidth)x=e.clientX-240;tt.style.left=x+'px';tt.style.top=y+'px';}
+function hideTT(){tt.classList.remove('vis');}
+
+// ═══════════════════════════════════════════════════════
+// RESET
+// ═══════════════════════════════════════════════════════
+function resetAll(){
+  if(!confirm('¿Reiniciar la aplicación y borrar todos los datos?'))return;
+  S={proyecto:{},docText:'',causas:[],efectos:[],mediosPn:[],mediosFund:[],finesDir:[],finesInd:[],actores:[],intervenciones:[]};
+  ['p-nombre','p-org','p-provincia','p-distrito','p-poblacion','p-uei'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  ['p-region','p-sector'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.getElementById('prob-central').value='';
+  document.getElementById('prob-indicador').value='';
+  document.getElementById('causes-list').innerHTML='';
+  document.getElementById('effects-list').innerHTML='';
+  document.getElementById('upload-status').innerHTML='';
+  document.getElementById('extracted-preview').style.display='none';
+  document.getElementById('hdr-info').textContent='Herramienta de Diagnóstico Participativo · Perú';
+  document.getElementById('ficha-wrap').style.display='none';
+  goStep(1);
+}
+
+// ═══════════════════════════════════════════════════════
+// LOAD EXAMPLE — WASH Cajamarca
+// ═══════════════════════════════════════════════════════
+function loadExample(){
+  document.getElementById('p-nombre').value='Mejoramiento del servicio de agua potable y saneamiento básico rural';
+  document.getElementById('p-org').value='GRISE-UNPRG / CARE Perú';
+  document.getElementById('p-region').value='Cajamarca';
+  document.getElementById('p-provincia').value='Hualgayoc';
+  document.getElementById('p-distrito').value='Bambamarca';
+  document.getElementById('p-sector').value='SANEAMIENTO';
+  document.getElementById('p-uei').value='Sub Gerencia de Proyectos — Municipalidad Provincial de Hualgayoc';
+  document.getElementById('p-poblacion').value='3200';
+  document.getElementById('p-fecha').value='2025-03-10';
+  document.querySelector('input[name=nivel][value=Distrital]').checked=true;
+  document.querySelector('input[name=brecha][value=Cobertura]').checked=true;
+
+  S.causas=[
+    {text:'Ausencia de infraestructura de captación y distribución de agua potable en zonas rurales',tipo:'cdo',modificable:true,evidencia:'Solo el 38% de viviendas rurales cuenta con conexión domiciliaria (Diagnóstico UP, 2024)'},
+    {text:'Colapso periódico de la línea de conducción existente',tipo:'cdo',modificable:true,evidencia:'Registros JASS: 3 colapsos por deslizamiento en los últimos 10 años (2014, 2018, 2022)'},
+    {text:'Inadecuada gestión operativa del sistema por parte de la JASS',tipo:'cdo',modificable:true,evidencia:'Los dirigentes de la JASS no tienen calificación técnica; el servicio dura en promedio 6 h/día (norma: 24 h/día)'},
+    {text:'Escaso presupuesto municipal para proyectos WASH',tipo:'cda',modificable:false,evidencia:'El presupuesto municipal en saneamiento no superó el 3% en los últimos 5 años (MEF, Portal de Transparencia)'},
+    {text:'Deficiente operación y mantenimiento de las lagunas de tratamiento',tipo:'ci',modificable:true,evidencia:'Informe especialista: las lagunas presentan hundimientos y no funcionan desde 2021'},
+    {text:'Los integrantes de la JASS desconocen técnicas de administración y operación',tipo:'ci',modificable:true,evidencia:'El 90% de dirigentes tiene primaria completa como máximo nivel educativo (encuesta 2024)'},
+    {text:'Ausencia de planes de respuesta ante interrupción del servicio',tipo:'ci',modificable:true,evidencia:'No existe protocolo documentado de contingencia ni alternativas de abastecimiento'},
+    {text:'Bajos ingresos económicos de la población para costear tarifas',tipo:'cda',modificable:false,evidencia:'El 72% de familias en el área rural se encuentra en quintil 1 de pobreza (INEI 2023)'},
+  ];
+  S.efectos=[
+    {text:'Población consume agua de fuentes contaminadas (ríos, acequias)',tipo:'ed',evidencia:'El 90% de encuestados consume agua de río cuando el servicio se interrumpe'},
+    {text:'Se almacena agua en condiciones inadecuadas (cilindros sin tapa)',tipo:'ed',evidencia:'Observación directa en domicilios: 75% almacena en recipientes abiertos'},
+    {text:'Incremento de la incidencia de enfermedades gastrointestinales y dérmicas',tipo:'ei',evidencia:'Establecimientos de salud registran tasa de morbilidad gastrointestinal 40% mayor en periodos de interrupción'},
+    {text:'Incremento del gasto familiar en salud y medicamentos',tipo:'ei',evidencia:'El 70% de encuestados gasta en consultas y medicinas al enfermar por agua contaminada'},
+    {text:'Menor tiempo para el desarrollo de actividades productivas',tipo:'ei',evidencia:'La población dedica 1.5 horas/día al acarreo de agua cuando el servicio se interrumpe'},
+    {text:'Deterioro de la calidad de vida y perpetuación de la pobreza en el área rural de Bambamarca',tipo:'ef',evidencia:'ENAHO 2023: pobreza monetaria en el área rural de Hualgayoc supera el 52%'},
+  ];
+  S.actores=[
+    {nombre:'Municipalidad Distrital de Bambamarca',tipo:'Gobierno local',posicion:'Promotor activo',poder:'Alto',interes:'Alto'},
+    {nombre:'Gobierno Regional Cajamarca',tipo:'Gobierno regional',posicion:'Favorable',poder:'Alto',interes:'Medio'},
+    {nombre:'Comunidad Campesina El Tambo',tipo:'Comunidad',posicion:'Promotor activo',poder:'Medio',interes:'Alto'},
+    {nombre:'CARE Perú',tipo:'ONG',posicion:'Promotor activo',poder:'Medio',interes:'Alto'},
+    {nombre:'Frente de Defensa del Agua',tipo:'Gremio',posicion:'Favorable',poder:'Medio',interes:'Alto'},
+    {nombre:'Empresa Minera Yanacocha',tipo:'Empresa',posicion:'Neutral',poder:'Alto',interes:'Bajo'},
+    {nombre:'UNPRG – GRISE',tipo:'Academia',posicion:'Favorable',poder:'Bajo',interes:'Alto'},
+    {nombre:'Radio Bambamarca',tipo:'Otro',posicion:'Favorable',poder:'Bajo',interes:'Alto'},
+  ];
+  S.intervenciones=[
+    {nombre:'Construcción de sistema de captación, conducción y distribución de agua',ft:4,ff:2,ie:5,pc:4,so:4},
+    {nombre:'Reubicación y refuerzo de línea de conducción vulnerable a deslizamientos',ft:3,ff:2,ie:5,pc:4,so:5},
+    {nombre:'Rehabilitación y ampliación de lagunas de tratamiento de aguas residuales',ft:3,ff:3,ie:4,pc:3,so:4},
+    {nombre:'Fortalecimiento de capacidades de gestión de la JASS',ft:5,ff:5,ie:4,pc:5,so:5},
+    {nombre:'Instalación de letrinas y biodigestores en zonas sin cobertura',ft:4,ff:4,ie:4,pc:3,so:3},
+    {nombre:'Campaña de educación sanitaria y uso adecuado del agua',ft:5,ff:5,ie:3,pc:5,so:5},
+  ];
+
+  S.proyecto={nombre:'Mejoramiento del servicio de agua potable y saneamiento básico rural',org:'GRISE-UNPRG / CARE Perú',region:'Cajamarca',provincia:'Hualgayoc',distrito:'Bambamarca',sector:'SANEAMIENTO',uei:'Sub Gerencia de Proyectos — Municipalidad Provincial de Hualgayoc',poblacion:'3200',fecha:'2025-03-10',nivel:'Distrital',brecha:'Cobertura'};
+  document.getElementById('hdr-info').textContent='WASH Bambamarca · Cajamarca · SANEAMIENTO';
+  rebuildCauses(); rebuildEffects();
+  document.getElementById('prob-central').value='Parte de la población rural del distrito de Bambamarca no accede al servicio de agua potable con conexión domiciliaria, y la población que cuenta con conexión recibe un servicio de calidad inadecuada (promedio 6 h/día de servicio continuo)';
+  document.getElementById('prob-indicador').value='Solo el 38% de viviendas rurales cuenta con conexión domiciliaria; el servicio promedia 6 h/día (norma mínima: 24 h/día). Tasa de enfermedades gastrointestinales en niños <5 años: 40% (MINSA, 2024)';
+  alert('✅ Ejemplo WASH Bambamarca, Cajamarca cargado con éxito.\n\n8 causas (6 modificables, 2 no modificables)\n6 efectos · 8 actores · 6 alternativas de solución\n\nCriterios Invierte.pe §1.3 y §1.4 aplicados.\n\nAvance por los pasos para revisar el análisis completo.');
+  goStep(2);
+}
+
+// Init
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('p-fecha').value=new Date().toISOString().split('T')[0];
+});
+</script>
+</body>
+</html>
